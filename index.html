@@ -68,6 +68,41 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #remPanel button:disabled{opacity:.4}
 #flash{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);font:800 clamp(28px,9vw,56px)/1 system-ui,sans-serif;color:var(--c);text-shadow:0 0 24px var(--c);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;white-space:nowrap}
 #flash.show{opacity:1;transform:translate(-50%,-50%) scale(1);transition:none}
+#more{display:contents}#more[hidden]{display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:min(54vh,470px);overflow:auto;overscroll-behavior:contain;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);background:rgba(2,12,18,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:18px 18px 0 0;z-index:4;touch-action:pan-y}
+.sheet[hidden]{display:none}
+.sheet.mini>:not(.sh):not(.read):not(.keep){display:none!important}
+.sh span{display:flex;gap:6px}
+body.sheet-open #info{display:none}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;font-size:12.5px;margin:0 0 6px}
+.read:empty{display:none}
+.read .t{grid-column:1/-1;font-size:13px;color:var(--c);margin-bottom:2px}
+.read div{display:flex;justify-content:space-between;gap:6px;min-width:0}
+.read i{font-style:normal;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.read b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+body.sheet-open #bar{display:none}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sh b{font-size:17px;color:var(--c)}
+.x{width:44px;padding:0;font-size:22px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.chips button{min-height:38px;padding:0 12px;font-size:14px;flex:none}
+.chips button.on,.seg button.on{background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c)}
+.seg{display:flex;gap:6px;overflow-x:auto}
+.seg button{flex:1 0 auto;min-height:40px;font-size:14px;padding:0 10px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.row>button{flex:1}
+.row.wrap{flex-wrap:wrap}.row.wrap button{flex:1 1 40%}
+.row.acts button{padding:0 6px;font-size:13px;min-width:0}
+.lab{font-size:13px;opacity:.75;flex:none}
+.hint{font-size:13px;opacity:.7;margin:8px 0 0}
+.prm{display:grid;grid-template-columns:7.2em minmax(0,1fr) 5.4em;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+.prm input[type=range]{width:100%;accent-color:var(--c);height:32px;margin:0}
+.prm output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prm .seg{grid-column:2/4}
+#phyGraph{display:block;width:100%;height:70px;margin:8px 0 4px;border-radius:8px;background:color-mix(in srgb,var(--c) 6%,transparent)}
+#molIn{width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;padding:0 12px;min-height:44px;user-select:text;-webkit-user-select:text}
+#molIn:focus{outline:2px solid var(--c);outline-offset:1px}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0a3540,#02060b 70%);z-index:5;overflow:auto;touch-action:auto}
 #start .box{max-width:420px}
 #start h1{font-size:44px;line-height:1.05;color:var(--c);text-shadow:0 0 20px var(--c);margin-bottom:12px;text-align:center}
@@ -88,6 +123,26 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
 <div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
 <div id="flash" aria-live="polite"></div>
+<div id="molPanel" class="sheet" hidden>
+  <div class="sh"><b>Molekula építő</b><span><button class="x mini-t" aria-label="Összecsukás">▾</button><button class="x" data-close="molPanel" aria-label="Bezárás">×</button></span></div>
+  <div class="read"></div>
+  <input id="molIn" type="text" placeholder="Atom hozzáadása: H, O, C, Na..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Atom hozzáadása">
+  <div id="molSugg" class="chips keep"></div>
+  <div class="row"><span class="lab">Kötés</span><div class="seg" id="molOrd"><button data-o="1" class="on">egyes</button><button data-o="2">kettős</button><button data-o="3">hármas</button></div></div>
+  <div class="row acts"><button id="molLink">Összeköt</button><button id="molUndo">Vissza</button><button id="molDel">Töröl</button><button id="molClear">Ürít</button></div>
+  <div class="lab">Kész molekulák</div>
+  <div id="molPre" class="chips scroll"></div>
+  <p class="hint">Koppints egy atomra: az új atom ahhoz kötődik. Az Összeköt a két utoljára kijelölt atomot köti össze.</p>
+</div>
+<div id="phyPanel" class="sheet" hidden>
+  <div class="sh"><b>Fizika labor</b><span><button class="x mini-t" aria-label="Összecsukás">▾</button><button class="x" data-close="phyPanel" aria-label="Bezárás">×</button></span></div>
+  <div class="read"></div>
+  <div id="phyCats" class="seg"></div>
+  <div id="phySims" class="chips scroll keep"></div>
+  <div id="phyParams"></div>
+  <canvas id="phyGraph" height="70"></canvas>
+  <div class="row"><button id="phyRun">Szünet</button><button id="phyReset">Újra</button></div>
+</div>
 <div id="remPanel" hidden>
   <div class="ttl">Diák távirányító</div>
   <p class="hint">A diák oldalán nyomj Shift + H-t, és írd be az ott megjelenő kódot.</p>
@@ -108,12 +163,17 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div class="cur" id="c0"></div><div class="cur" id="c1"></div>
 <div id="bar">
   <button id="bNext">Következő</button>
-  <button id="bCam">Kamera</button>
-  <button id="bMir" class="on">Tükrözés</button>
   <button id="bAtom">Atom</button>
-  <button id="bLoad">Saját modell</button>
-  <button id="bCol">Szín</button>
+  <button id="bMol">Molekula</button>
+  <button id="bPhy">Fizika</button>
   <button id="bRem">Diák</button>
+  <button id="bMore" aria-expanded="false">Továbbiak</button>
+  <span id="more" hidden>
+    <button id="bCam">Kamera</button>
+    <button id="bMir" class="on">Tükrözés</button>
+    <button id="bLoad">Saját modell</button>
+    <button id="bCol">Szín</button>
+  </span>
   <input id="fileIn" type="file" accept=".glb,.gltf,.obj,.stl" hidden>
 </div>
 <div id="start"><div class="box">
@@ -139,7 +199,7 @@ const $=id=>document.getElementById(id);
 const nameEl=$('name'),statEl=$('stat'),vid=$('vid'),pc=$('pc'),pctx=pc.getContext('2d'),curs=[$('c0'),$('c1')];
 const C1=0x41f0ff,C2=0xff4fd8,C3=0x9dff6a;
 let TH=null;const SLOT={[C1]:'c1',[C2]:'c2',[C3]:'c3'};
-const themed=col=>new THREE.Color(TH?(TH[SLOT[col]]||TH.c1):col);
+const themed=col=>new THREE.Color(TH&&SLOT[col]?TH[SLOT[col]]:col);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- jelenet ---------- */
@@ -254,8 +314,10 @@ const holder=new THREE.Group();holder.position.y=.25;S.add(holder);
 let cur=null,ci=0,swapT=1,fading=[];
 function setModel(i){
   ci=(i+models.length)%models.length;
-  if(cur)fading.push(cur);
-  cur=models[ci].make();cur.scale.setScalar(.001);holder.add(cur);swapT=0;
+  const nw=models[ci].make();
+  if(cur&&cur!==nw)fading.push(cur);
+  fading=fading.filter(m=>m!==nw);
+  cur=nw;cur.scale.setScalar(.001);if(cur.parent!==holder)holder.add(cur);swapT=0;
   nameEl.textContent=models[ci].n;U.boost.value=.6;renderInfo(models[ci].info);
   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
 }
@@ -520,7 +582,9 @@ function makeAtom(el){
 
 function renderInfo(el){
   const info=$('info'),iSym=$('iSym'),iRows=$('iRows');
-  if(!el){info.hidden=true;return}
+  if(!el){info.hidden=true;document.querySelectorAll('.read').forEach(r=>r.innerHTML='');return}
+  if(el.rows){const same=el.title===nameEl.textContent;iSym.innerHTML=(same?'':`<b style="font-size:22px">${esc(el.title)}</b>`)+`<span>${esc(el.sub||'')}</span>`;iRows.innerHTML=el.rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');info.hidden=false;
+    const rd=`<div class="t">${same?'':esc(el.title)+' · '}${esc(el.sub||'')}</div>`+el.rows.map(([a,b])=>`<div><i>${esc(a)}</i><b>${esc(b)}</b></div>`).join('');document.querySelectorAll('.read').forEach(r=>r.innerHTML=rd);return}
   const N=Math.max(el.a,el.z)-el.z,m=el.mass.replace('.',',');
   iSym.innerHTML=`<b>${el.sym}</b><span>${el.z}. elem · ${catOf(el.z)}</span>`;
   const rows=[
@@ -577,7 +641,7 @@ function fromMain(hex){ // saját színből két kísérőszín: a színkörön 
   return{n:'Saját',c1:hex,c2:'#'+h2.getHexString(),c3:'#'+h3.getHexString()};
 }
 function applyTheme(t){
-  TH=t;const col=k=>new THREE.Color(t[SLOT[k]]||t.c1);
+  TH=t;const col=k=>new THREE.Color(SLOT[k]?t[SLOT[k]]:+k);
   for(const [key,m] of matCache)m.uniforms.c.value.copy(col(parseInt(key)));
   for(const [key,m] of lineCache)m.color.copy(col(parseInt(key)));
   for(const [key,m] of ptsCache)m.color.copy(col(key));
@@ -640,6 +704,475 @@ $('remNext').onclick=()=>slide('next');$('remPrev').onclick=()=>slide('prev');
 $('bRem').onclick=()=>{const p=$('remPanel');p.hidden=!p.hidden;$('bRem').classList.toggle('on',!p.hidden||remoteOn)};
 try{remCode.value=localStorage.getItem('holo-remote-code')||''}catch(e){}
 
+/* ---------- közös segédek ---------- */
+const fm=(x,d=2)=>{if(!isFinite(x))return'∞';const v=Math.abs(x)<.5*Math.pow(10,-d)?0:x;return v.toFixed(d).replace('.',',').replace('-','−')};
+const supS=n=>String(n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const sci=(x,d=2)=>{if(!x)return'0';const e=Math.floor(Math.log10(Math.abs(x)));if(e>=-2&&e<5)return fm(x,d);return fm(x/Math.pow(10,e),d)+'·10'+supS(e)};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function label(text,color='#ffffff',h=.2){
+  const c=document.createElement('canvas'),x=c.getContext('2d'),fs=64;
+  x.font=`700 ${fs}px system-ui,sans-serif`;const w=Math.ceil(x.measureText(text).width)+28;
+  c.width=w;c.height=fs+28;x.font=`700 ${fs}px system-ui,sans-serif`;
+  x.fillStyle=color;x.textAlign='center';x.textBaseline='middle';x.shadowColor=color;x.shadowBlur=14;x.fillText(text,w/2,c.height/2+2);
+  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false}));
+  sp.scale.set(h*w/c.height,h,1);sp.renderOrder=5;return sp;
+}
+function dynLine(max,col,op=.8){
+  const pos=new Float32Array(max*3),g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setDrawRange(0,0);
+  const o=new THREE.Line(g,lm(col,op));o.frustumCulled=false;
+  const L={o,n:0,
+    set(a){const k=Math.min(a.length,max);for(let i=0;i<k;i++){pos[i*3]=a[i].x;pos[i*3+1]=a[i].y;pos[i*3+2]=a[i].z||0}L.n=k;g.setDrawRange(0,k);g.attributes.position.needsUpdate=true},
+    push(p){if(L.n>=max){pos.copyWithin(0,3);L.n=max-1}pos[L.n*3]=p.x;pos[L.n*3+1]=p.y;pos[L.n*3+2]=p.z||0;L.n++;g.setDrawRange(0,L.n);g.attributes.position.needsUpdate=true},
+    clear(){L.n=0;g.setDrawRange(0,0)}};
+  return L;
+}
+const coneG=new THREE.ConeGeometry(.045,.13,12),XAX=new THREE.Vector3(1,0,0),YAX=new THREE.Vector3(0,1,0);
+function arrow(col){
+  const g=new THREE.Group(),shaft=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(1,0,0)]),lm(col,.95));
+  const head=new THREE.Mesh(coneG,fres(col,true));head.rotation.z=-Math.PI/2;g.add(shaft,head);
+  const d=new THREE.Vector3();
+  g.userData.set=(from,vec)=>{const L=vec.length();g.visible=L>.02;if(!g.visible)return;g.position.copy(from);d.copy(vec).normalize();g.quaternion.setFromUnitVectors(XAX,d);shaft.scale.set(Math.max(L-.1,.001),1,1);head.position.set(L-.065,0,0)};
+  return g;
+}
+function clearGroup(g){while(g.children.length){const c=g.children.pop();c.traverse(o=>{if(o.geometry&&o.geometry!==coneG)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()})}}
+// erővonalak: töltések az x tengelyen, a síkbeli vonalakat a tengely körül forgatjuk, így térbeli a kép
+function traceField(ch,{planes=3,perUnit=4,box=2.1,col=C1}={}){
+  const g=new THREE.Group();
+  const E=(x,y)=>{let ex=0,ey=0;for(const c of ch){if(!c.q)continue;const dx=x-c.x,dy=y-c.y,r2=dx*dx+dy*dy,k=c.q/(r2*Math.sqrt(r2)+1e-9);ex+=k*dx;ey+=k*dy}return[ex,ey]};
+  const pos=ch.filter(c=>c.q>0),src=pos.length?pos:ch.filter(c=>c.q<0),sg=pos.length?1:-1,lines=[];
+  for(const c of src){
+    const n=Math.max(4,Math.round(perUnit*Math.abs(c.q)));
+    for(let j=0;j<n;j++){
+      const a=(j+.5)/n*Math.PI*2;let x=c.x+Math.cos(a)*.08,y=c.y+Math.sin(a)*.08;const pts=[[x,y]];
+      for(let s=0;s<520;s++){
+        let [ex,ey]=E(x,y),m=Math.hypot(ex,ey)||1e-9;const h=.025;
+        const mx=x+sg*ex/m*h/2,my=y+sg*ey/m*h/2;[ex,ey]=E(mx,my);m=Math.hypot(ex,ey)||1e-9;
+        x+=sg*ex/m*h;y+=sg*ey/m*h;pts.push([x,y]);
+        if(Math.abs(x)>box||Math.abs(y)>box)break;
+        if(ch.some(o=>o!==c&&o.q&&Math.hypot(x-o.x,y-o.y)<.07))break;
+      }
+      lines.push(pts);
+    }
+  }
+  for(let p=0;p<planes;p++){
+    const an=p/planes*Math.PI,cs=Math.cos(an),sn=Math.sin(an);
+    for(const pts of lines){
+      const v=pts.map(([x,y])=>new THREE.Vector3(x,y*cs,y*sn));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v),lm(col,p?.3:.75)));
+      if(v.length>14){const i=Math.floor(v.length/2),d=v[i+1].clone().sub(v[i]).multiplyScalar(sg).normalize(),cn=new THREE.Mesh(coneG,fres(col,true));cn.position.copy(v[i]);cn.quaternion.setFromUnitVectors(YAX,d);g.add(cn)}
+    }
+  }
+  return g;
+}
+
+/* ---------- molekula-építő ---------- */
+const CPK={H:0xffffff,C:0x9aa6b2,N:0x4a7dff,O:0xff4040,F:0x6dff6d,Cl:0x3ddc5a,Br:0xc0602a,I:0xb04cff,S:0xffd23a,P:0xff8c1a,Na:0xb66cff,K:0x9a4cff,Li:0xc080ff,Mg:0x8aff3a,Ca:0x6aff8a,B:0xffb5a0,Si:0xe0c090,Fe:0xff7a33,Cu:0xff9a5a,Zn:0x8a9aff,Al:0xc8c8d8,He:0xd9ffff,Ne:0xb3e3f5,Ar:0x80d1e3};
+const cpk=z=>CPK[EL[z-1].sym]??0xff6ec7;
+const isMain=z=>!/átmeneti|lantan|aktin|szupernehéz/.test(catOf(z));
+const valE=z=>{const s=shellsOf(z);return s[s.length-1]};
+const typVal=z=>{if(!isMain(z))return null;if(catOf(z)==='nemesgáz')return 0;const v=valE(z);return v<=4?v:8-v};
+const maxVal=z=>({P:5,S:6,Cl:7,Br:5,I:7,Xe:8,N:4}[EL[z-1].sym]??typVal(z));
+const rDisp=z=>z==1?.16:[0,.16,.24,.3][shellsOf(z).length]||.34;
+const MP_={kB:40,kD:5,wLP:1.32,kL:60,lpD:.32,kR:.08,damp:.95,h:.02};
+const mol={atoms:[],bonds:[],sel:-1,prev:-1,order:1,hist:[],active:0};
+const molG=new THREE.Group(),molFit=new THREE.Group(),molC=new THREE.Group();molG.add(molFit);molFit.add(molC);
+const bondGeo=new THREE.CylinderGeometry(.034,.034,1,10),atomGeo=new THREE.IcosahedronGeometry(1,3);
+const selMesh=new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1,1)),lm(C3,.85));
+let molMeshes=[],bondMeshes=[];
+const bondSum=i=>mol.bonds.reduce((s,b)=>s+(b.a===i||b.b===i?b.o:0),0);
+const nbrs=i=>mol.bonds.filter(b=>b.a===i||b.b===i).map(b=>b.a===i?b.b:b.a);
+const bonded=(i,j)=>mol.bonds.find(b=>(b.a===i&&b.b===j)||(b.a===j&&b.b===i));
+const L0=b=>((rDisp(mol.atoms[b.a].z)+rDisp(mol.atoms[b.b].z))*1.55+.25)*(1-.08*(b.o-1));
+function syncLP(){
+  mol.atoms.forEach((a,i)=>{
+    const n=isMain(a.z)&&a.z>1?Math.max(0,Math.floor((valE(a.z)-bondSum(i))/2)):0;
+    while(a.lp.length>n)a.lp.pop();
+    while(a.lp.length<n)a.lp.push({p:a.p.clone().add(new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).setLength(MP_.lpD)),v:new THREE.Vector3()});
+  });
+}
+function freeDir(i){
+  const c=mol.atoms[i],ds=nbrs(i).map(j=>mol.atoms[j].p.clone().sub(c.p).normalize()).concat(c.lp.map(l=>l.p.clone().sub(c.p).normalize()));
+  if(!ds.length)return new THREE.Vector3(1,0,0);
+  let best=null,bs=-9;
+  for(let k=0;k<60;k++){const y=1-2*(k+.5)/60,r=Math.sqrt(1-y*y),t=k*2.39996;const d=new THREE.Vector3(Math.cos(t)*r,y,Math.sin(t)*r);const s=Math.min(...ds.map(e=>1-d.dot(e)));if(s>bs){bs=s;best=d}}
+  return best;
+}
+function molSnap(){mol.hist.push(JSON.stringify({a:mol.atoms.map(a=>[a.z,a.p.x,a.p.y,a.p.z]),b:mol.bonds,s:mol.sel}));if(mol.hist.length>60)mol.hist.shift()}
+function molLoad(js){const d=JSON.parse(js);mol.atoms=d.a.map(([z,x,y,w])=>({z,p:new THREE.Vector3(x,y,w),v:new THREE.Vector3(),lp:[]}));mol.bonds=d.b;mol.sel=d.s;mol.prev=-1;syncLP();molRebuild()}
+function molAddAtom(z,parent=mol.sel,order=mol.order,silent){
+  if(!silent)molSnap();
+  const n=mol.atoms.length;let p;
+  if(parent>=0&&parent<n){const c=mol.atoms[parent],L=((rDisp(c.z)+rDisp(z))*1.55+.25)*(1-.08*(order-1));p=c.p.clone().addScaledVector(freeDir(parent),L)}
+  else if(n){const cen=new THREE.Vector3();mol.atoms.forEach(a=>cen.add(a.p));cen.divideScalar(n);p=cen.add(new THREE.Vector3(1.4,.3,0))}
+  else p=new THREE.Vector3();
+  p.add(new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(.05));
+  mol.atoms.push({z,p,v:new THREE.Vector3(),lp:[]});
+  if(parent>=0&&parent<n)mol.bonds.push({a:parent,b:n,o:order});
+  syncLP();
+  if(!silent){
+    if(n===0||parent<0)molSelect(n);
+    else{const tv=typVal(mol.atoms[parent].z),tn=typVal(z);if(tv!==null&&bondSum(parent)>=tv&&tn>bondSum(n))molSelect(n)}
+    molRebuild();
+  }
+  mol.active=6;return n;
+}
+function molSelect(i){if(i!==mol.sel){mol.prev=mol.sel;mol.sel=i}molInfoNow()}
+function molLink(){
+  const a=mol.sel,b=mol.prev;
+  if(a<0||b<0||a===b||!mol.atoms[a]||!mol.atoms[b]){statEl.textContent='Jelölj ki két atomot (koppintással) az összekötéshez';return}
+  const ex=bonded(a,b);molSnap();
+  if(ex)ex.o=mol.order;else mol.bonds.push({a,b,o:mol.order});
+  syncLP();molRebuild();mol.active=6;
+}
+function molDelSel(){
+  const i=mol.sel;if(i<0)return;molSnap();
+  mol.atoms.splice(i,1);mol.bonds=mol.bonds.filter(b=>b.a!==i&&b.b!==i).map(b=>({a:b.a>i?b.a-1:b.a,b:b.b>i?b.b-1:b.b,o:b.o}));
+  mol.sel=mol.atoms.length?Math.min(i,mol.atoms.length-1):-1;mol.prev=-1;syncLP();molRebuild();mol.active=4;
+}
+function molUndo(){const s=mol.hist.pop();if(s){molLoad(s);mol.active=4}}
+function molClear(){if(mol.atoms.length)molSnap();mol.atoms=[];mol.bonds=[];mol.sel=-1;mol.prev=-1;molRebuild()}
+function molRebuild(){
+  clearGroup(molC);molMeshes=[];bondMeshes=[];
+  mol.atoms.forEach(a=>{const r=rDisp(a.z),m=new THREE.Mesh(atomGeo,fres(cpk(a.z),true));m.scale.setScalar(r);molC.add(m);const lb=label(EL[a.z-1].sym,'#ffffff',a.z==1?.13:.17);molC.add(lb);molMeshes.push({m,lb})});
+  mol.bonds.forEach(b=>{const ms=[];for(let k=0;k<b.o;k++){const m=new THREE.Mesh(bondGeo,fres(C1,true));molC.add(m);ms.push(m)}bondMeshes.push(ms)});
+  molC.add(selMesh);molPlace();molInfoNow();
+}
+const _d=new THREE.Vector3(),_pp=new THREE.Vector3(),_m=new THREE.Vector3();
+function molPlace(){
+  mol.atoms.forEach((a,i)=>{const o=molMeshes[i];if(!o)return;o.m.position.copy(a.p);o.lb.position.copy(a.p)});
+  mol.bonds.forEach((b,k)=>{
+    const pa=mol.atoms[b.a].p,pb=mol.atoms[b.b].p,ms=bondMeshes[k];if(!ms)return;
+    _d.subVectors(pb,pa);const L=_d.length()||1e-6;_d.divideScalar(L);
+    _pp.crossVectors(_d,Math.abs(_d.z)<.9?new THREE.Vector3(0,0,1):XAX).normalize();
+    const offs=b.o===1?[0]:b.o===2?[-.065,.065]:[-.1,0,.1];
+    ms.forEach((m,j)=>{m.position.copy(pa).add(pb).multiplyScalar(.5).addScaledVector(_pp,offs[j]);m.quaternion.setFromUnitVectors(YAX,_d);m.scale.set(1,L,1)});
+  });
+  const s=mol.atoms[mol.sel];selMesh.visible=!!s;if(s){selMesh.position.copy(s.p);selMesh.scale.setScalar(rDisp(s.z)+.07)}
+}
+function molStep(){
+  const A=mol.atoms,n=A.length;if(!n)return;
+  const F=A.map(()=>new THREE.Vector3()),FL=A.map(a=>a.lp.map(()=>new THREE.Vector3()));
+  for(const b of mol.bonds){_d.subVectors(A[b.b].p,A[b.a].p);const L=_d.length()||1e-6;_d.multiplyScalar(MP_.kB*(L-L0(b))/L);F[b.a].add(_d);F[b.b].sub(_d)}
+  A.forEach((c,ci)=>{
+    const dom=nbrs(ci).map(i=>({a:true,i,w:1})).concat(c.lp.map((l,i)=>({a:false,i,w:MP_.wLP})));
+    const P=d=>d.a?A[d.i].p:c.lp[d.i].p,ap=(d,f)=>{if(d.a)F[d.i].add(f);else FL[ci][d.i].add(f)};
+    for(let i=0;i<dom.length;i++)for(let j=i+1;j<dom.length;j++){
+      const ni=P(dom[i]).clone().sub(c.p).normalize(),nj=P(dom[j]).clone().sub(c.p).normalize();
+      const r=nj.sub(ni),d=r.length()||1e-6;r.multiplyScalar(MP_.kD*dom[i].w*dom[j].w/(d*d*d));
+      ap(dom[j],r);ap(dom[i],r.clone().negate());
+    }
+    c.lp.forEach((l,li)=>{_d.subVectors(l.p,c.p);const L=_d.length()||1e-6;_d.multiplyScalar(MP_.kL*(L-MP_.lpD)/L);FL[ci][li].sub(_d);F[ci].add(_d)});
+  });
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(bonded(i,j))continue;_d.subVectors(A[j].p,A[i].p);const d=Math.max(_d.length(),.2);if(d>2.6)continue;_d.multiplyScalar(MP_.kR/(d*d*d)*4);F[i].sub(_d);F[j].add(_d)}
+  A.forEach((a,i)=>{a.v.addScaledVector(F[i],MP_.h).multiplyScalar(MP_.damp);a.p.addScaledVector(a.v,MP_.h);a.lp.forEach((l,li)=>{l.v.addScaledVector(FL[i][li],MP_.h).multiplyScalar(MP_.damp);l.p.addScaledVector(l.v,MP_.h)})});
+}
+molG.userData.tick=()=>{
+  if(cur!==molG)return;
+  const dt=1/60,steps=mol.active>0?20:2;mol.active-=dt;
+  for(let k=0;k<steps;k++)molStep();
+  if(mol.atoms.length){_m.set(0,0,0);mol.atoms.forEach(a=>_m.add(a.p));_m.divideScalar(mol.atoms.length);mol.atoms.forEach(a=>{a.p.sub(_m);a.lp.forEach(l=>l.p.sub(_m))})}
+  molPlace();
+  let R=.4;mol.atoms.forEach(a=>R=Math.max(R,a.p.length()+rDisp(a.z)));
+  const tf=Math.min(1.6,1.55/R);molFit.scale.setScalar(molFit.scale.x+(tf-molFit.scale.x)*.08);
+  molInfoT+=dt;if(molInfoT>.4){molInfoT=0;molInfoNow()}
+};
+const SUBD=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+function hill(){
+  const c={};mol.atoms.forEach(a=>{const s=EL[a.z-1].sym;c[s]=(c[s]||0)+1});
+  let ks=Object.keys(c).sort();if(c.C)ks=['C'].concat(c.H?['H']:[],ks.filter(k=>k!=='C'&&k!=='H'));
+  return{key:ks.map(k=>k+(c[k]>1?c[k]:'')).join(''),txt:ks.map(k=>k+(c[k]>1?SUBD(c[k]):'')).join('')};
+}
+const MOLNAMES={H2O:'víz',CO2:'szén-dioxid',CH4:'metán',H3N:'ammónia',O2:'oxigén',N2:'nitrogén',H2:'hidrogén',ClH:'hidrogén-klorid',ClNa:'nátrium-klorid',C2H6:'etán',C2H4:'etén (etilén)',C2H2:'etin (acetilén)',
+  CH4O:'metanol',C2H6O:'etanol (vagy dimetil-éter)',H2O2:'hidrogén-peroxid',O3:'ózon',O2S:'kén-dioxid',O3S:'kén-trioxid',H2O4S:'kénsav',HNO3:'salétromsav',CO:'szén-monoxid',NO2:'nitrogén-dioxid',NO:'nitrogén-monoxid',
+  C6H12O6:'glükóz (vagy más hexóz)',C3H8:'propán',C4H10:'bután',C6H6:'benzol',CH2O:'formaldehid',C2H4O2:'ecetsav',CHN:'hidrogén-cianid',H2S:'kén-hidrogén',F2:'fluor',Cl2:'klór',FH:'hidrogén-fluorid',BrH:'hidrogén-bromid',
+  CaO:'kalcium-oxid',MgO:'magnézium-oxid',HNaO:'nátrium-hidroxid',CCl4:'szén-tetraklorid',CHCl3:'kloroform',H4Si:'szilán',H3P:'foszfin',N2O:'dinitrogén-oxid',CH2O2:'hangyasav',C3H6O:'aceton (vagy propanal)',C12H22O11:'szacharóz (répacukor)'};
+const SHAPES={2:['lineáris'],3:['síkháromszög','hajlított'],4:['tetraéder','háromszög alapú piramis','hajlított'],5:['trigonális bipiramis','libikóka','T-alakú','lineáris'],6:['oktaéder','négyzetes piramis','síknégyzet']};
+function molInfo(){
+  if(!mol.atoms.length)return{title:'Molekula',sub:'adj hozzá atomokat',rows:[['Tipp','válassz kész molekulát, vagy írj be egy elemet']]};
+  const h=hill(),M=mol.atoms.reduce((s,a)=>s+parseFloat(EL[a.z-1].mass.replace(/[\[\]]/g,'')),0);
+  const iss=[];mol.atoms.forEach((a,i)=>{const tv=typVal(a.z);if(tv===null)return;const u=bondSum(i),mx=maxVal(a.z);if(u>mx)iss.push(EL[a.z-1].sym+': túl sok kötés');else if(u<tv)iss.push(EL[a.z-1].sym+': még '+(tv-u)+' kötés hiányzik')});
+  const rows=[['Moláris tömeg',fm(M,2)+' g/mol'],['Atomok',String(mol.atoms.length)],['Vegyérték',iss.length?[...new Set(iss)].slice(0,2).join(', '):'minden atom telítve']];
+  const s=mol.atoms[mol.sel];
+  if(s){const nb=nbrs(mol.sel),lp=s.lp.length;rows.push(['Kijelölve',EL[s.z-1].sym+' · '+nb.length+' kötés · '+lp+' nemkötő pár']);
+    if(nb.length>=2){const dm=nb.length+lp,sh=(SHAPES[dm]||[])[lp];if(sh)rows.push(['Alak (VSEPR)',sh]);
+      let sum=0,c=0;for(let i=0;i<nb.length;i++)for(let j=i+1;j<nb.length;j++){const u=mol.atoms[nb[i]].p.clone().sub(s.p),v=mol.atoms[nb[j]].p.clone().sub(s.p);sum+=u.angleTo(v);c++}
+      rows.push(['Kötésszög','≈ '+Math.round(sum/c*180/Math.PI)+'°'+(c>1?' (átlag)':'')])}}
+  return{title:h.txt,sub:MOLNAMES[h.key]||'ismeretlen molekula',rows};
+}
+let molInfoT=0;
+function molInfoNow(){if(cur===molG)renderInfo(molInfo())}
+const PRESETS=[
+  ['Víz',[['O'],['H',0],['H',0]]],
+  ['Szén-dioxid',[['C'],['O',0,2],['O',0,2]]],
+  ['Metán',[['C'],['H',0],['H',0],['H',0],['H',0]]],
+  ['Ammónia',[['N'],['H',0],['H',0],['H',0]]],
+  ['Etén',[['C'],['C',0,2],['H',0],['H',0],['H',1],['H',1]]],
+  ['Etanol',[['C'],['C',0],['O',1],['H',0],['H',0],['H',0],['H',1],['H',1],['H',2]]],
+  ['Kénsav',[['S'],['O',0,2],['O',0,2],['O',0],['O',0],['H',3],['H',4]]],
+  ['Benzol',[['C'],['C',0,2],['C',1],['C',2,2],['C',3],['C',4,2],['b',5,0,1],['H',0],['H',1],['H',2],['H',3],['H',4],['H',5]]],
+  ['Glükóz',[['C'],['O',0,2],['H',0],['C',0],['O',3],['H',4],['H',3],['C',3],['O',7],['H',8],['H',7],['C',7],['O',11],['H',12],['H',11],['C',11],['O',15],['H',16],['H',15],['C',15],['O',19],['H',20],['H',19],['H',19]]]
+];
+const zOf=s=>EL.findIndex(e=>e.sym===s)+1;
+function molPreset(name){
+  const sc=PRESETS.find(p=>p[0]===name);if(!sc)return;
+  if(mol.atoms.length)molSnap();mol.atoms=[];mol.bonds=[];mol.sel=-1;mol.prev=-1;
+  for(const it of sc[1]){if(it[0]==='b'){mol.bonds.push({a:it[1],b:it[2],o:it[3]||1});syncLP();continue}molAddAtom(zOf(it[0]),it[1]??-1,it[2]||1,true)}
+  mol.sel=0;syncLP();molRebuild();mol.active=8;statEl.textContent='Kész molekula: '+name;
+}
+let molIdx=-1;
+function molEnsure(){
+  if(molIdx<0){models.push({n:'Molekula',mol:true,make(){return molG}});molIdx=models.length-1}
+  if(ci!==molIdx){tScale=1;setModel(molIdx)}statEl.textContent='Koppints egy atomra a kijelöléshez';
+}
+const molPanel=$('molPanel'),molIn=$('molIn'),molSugg=$('molSugg');
+function molRenderSugg(){
+  const q=molIn.value,list=q.trim()?findEl(q).slice(0,6):[1,6,7,8,16,15,17,11,9,35].map(z=>EL[z-1]);
+  molSugg.innerHTML=list.length?list.map(e=>`<button data-z="${e.z}">${esc(e.sym)}${q.trim()?' · '+esc(e.name):''}</button>`).join(''):'<span class="hint">Nincs ilyen elem</span>';
+}
+molIn.addEventListener('input',molRenderSugg);
+molIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=findEl(molIn.value);if(r.length){molAddAtom(r[0].z);molIn.value='';molRenderSugg()}}});
+molSugg.addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(b){molAddAtom(+b.dataset.z);if(molIn.value){molIn.value='';molRenderSugg()}}});
+$('molOrd').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;mol.order=+b.dataset.o;$('molOrd').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  const ex=mol.sel>=0&&mol.prev>=0&&bonded(mol.sel,mol.prev);if(ex&&ex.o!==mol.order){molSnap();ex.o=mol.order;syncLP();molRebuild();mol.active=5}});
+$('molLink').onclick=molLink;$('molUndo').onclick=molUndo;$('molDel').onclick=molDelSel;$('molClear').onclick=molClear;
+$('molPre').innerHTML=PRESETS.map(p=>`<button data-p="${p[0]}">${p[0]}</button>`).join('');
+$('molPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)molPreset(b.dataset.p)});
+
+/* ---------- fizika labor ---------- */
+const GV=[9.81,1.62,3.71,24.79],G_PARAM={k:'g',l:'Hely',type:'choice',opts:['Föld','Hold','Mars','Jupiter'],val:0};
+let simDt=0;
+const SIMS=[
+{n:'Ferde hajítás',cat:'Mozgás',f:'R = v₀²·sin 2α / g',params:[{k:'v0',l:'Kezdősebesség',min:2,max:30,step:.5,val:15,u:'m/s'},{k:'a',l:'Szög',min:0,max:90,step:1,val:45,u:'°'},G_PARAM],
+make(P){
+  const g=new THREE.Group(),ground=dynLine(2,C1,.5),pred=dynLine(121,C1,.22),trail=dynLine(500,C2,.95),ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.08,2),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2);
+  g.add(ground.o,pred.o,trail.o,ball,av,ax,ay);
+  const x0=-1.4,y0=-1.1;let s,t,vx,vy,T,R,H,gv,wait;
+  function reset(){gv=GV[P.g];const al=P.a*Math.PI/180;vx=P.v0*Math.cos(al);vy=P.v0*Math.sin(al);T=Math.max(2*vy/gv,1e-4);R=vx*T;H=vy*vy/(2*gv);s=2.8/Math.max(R,H*1.4,.5);t=0;wait=0;trail.clear();
+    const pts=[];for(let i=0;i<=120;i++){const tt=T*i/120;pts.push({x:x0+vx*tt*s,y:y0+(vy*tt-gv*tt*tt/2)*s})}pred.set(pts);ground.set([{x:x0-.15,y:y0},{x:x0+Math.max(R*s,.6)+.15,y:y0}])}
+  reset();
+  const yAt=()=>Math.max(0,vy*t-gv*t*t/2);
+  g.userData.reset=reset;
+  g.userData.tick=()=>{if(t>=T){wait+=simDt;if(wait>1.2)reset()}else t=Math.min(T,t+simDt);
+    ball.position.set(x0+vx*t*s,y0+yAt()*s,0);if(t<T&&simDt>0)trail.push(ball.position);
+    const k=.035,vyt=vy-gv*t;av.userData.set(ball.position,new THREE.Vector3(vx*k,vyt*k,0));ax.userData.set(ball.position,new THREE.Vector3(vx*k,0,0));ay.userData.set(ball.position,new THREE.Vector3(0,vyt*k,0))};
+  g.userData.read=()=>[['Idő',fm(t,2)+' s'],['Magasság',fm(yAt(),2)+' m'],['Sebesség',fm(Math.hypot(vx,vy-gv*t),2)+' m/s'],['Távolság (R)',fm(R,2)+' m'],['Max. magasság',fm(H,2)+' m'],['Repülési idő',fm(T,2)+' s']];
+  g.userData.graph={l:'Magasság (m)',v:yAt};
+  return g}},
+{n:'Inga',cat:'Mozgás',f:'T₀ = 2π·√(L/g), kis kitérésre',params:[{k:'L',l:'Hossz',min:.2,max:3,step:.05,val:1,u:'m'},{k:'th',l:'Kitérés',min:2,max:80,step:1,val:20,u:'°'},G_PARAM],
+make(P){
+  const g=new THREE.Group(),piv=new THREE.Vector3(0,1.35,0),rod=dynLine(2,C1,.9),trail=dynLine(160,C2,.6),arc=dynLine(64,C1,.2),ceil=dynLine(2,C1,.5);
+  const bob=new THREE.Mesh(new THREE.IcosahedronGeometry(.12,2),fres(C3,true)),pv=new THREE.Mesh(new THREE.IcosahedronGeometry(.04,1),fres(C1,true));pv.position.copy(piv);
+  ceil.set([{x:-.5,y:1.35},{x:.5,y:1.35}]);g.add(rod.o,trail.o,arc.o,ceil.o,bob,pv);
+  let th,w,t,D,gv,lastTurn,Tm;
+  function reset(){gv=GV[P.g];th=P.th*Math.PI/180;w=0;t=0;D=Math.max(.45,2.4*P.L/3);lastTurn=null;Tm=null;trail.clear();
+    const a0=th,pts=[];for(let i=0;i<64;i++){const a=-a0+2*a0*i/63;pts.push({x:D*Math.sin(a),y:piv.y-D*Math.cos(a)})}arc.set(pts)}
+  reset();
+  const acc=a=>-(gv/P.L)*Math.sin(a);
+  g.userData.reset=reset;
+  g.userData.tick=()=>{let rem=simDt;while(rem>1e-7){const h=Math.min(rem,1/500);
+      const k1t=w,k1w=acc(th),k2t=w+k1w*h/2,k2w=acc(th+k1t*h/2),k3t=w+k2w*h/2,k3w=acc(th+k2t*h/2),k4t=w+k3w*h,k4w=acc(th+k3t*h);
+      const w0=w;th+=h/6*(k1t+2*k2t+2*k3t+k4t);w+=h/6*(k1w+2*k2w+2*k3w+k4w);t+=h;rem-=h;
+      if(w0>0&&w<=0){if(lastTurn!==null)Tm=t-lastTurn;lastTurn=t}}
+    const p={x:D*Math.sin(th),y:piv.y-D*Math.cos(th),z:0};bob.position.set(p.x,p.y,0);rod.set([piv,p]);if(simDt>0)trail.push(p)};
+  g.userData.read=()=>{const T0=2*Math.PI*Math.sqrt(P.L/gv);return[['Kitérés',fm(th*180/Math.PI,1)+'°'],['Sebesség',fm(Math.abs(w)*P.L,2)+' m/s'],['Periódus (képlet)',fm(T0,3)+' s'],['Periódus (mért)',Tm?fm(Tm,3)+' s':'mérés...'],['Eltérés',Tm?fm((Tm/T0-1)*100,1)+' %':'']]};
+  g.userData.graph={l:'Kitérés (°)',v:()=>th*180/Math.PI};
+  return g}},
+{n:'Lejtő',cat:'Mozgás',f:'a = g·(sin α − μ·cos α), m = 1 kg, 2 m',params:[{k:'a',l:'Hajlásszög',min:5,max:60,step:1,val:30,u:'°'},{k:'mu',l:'Súrlódás μ',min:0,max:.8,step:.01,val:.2,u:''},G_PARAM],
+make(P){
+  const g=new THREE.Group(),tri=dynLine(4,C1,.8),box=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.24),fres(C3,true)),aG=arrow(C1),aN=arrow(C2),aS=arrow(0xffffff);
+  const lG=label('G',TH.c1,.18),lN=label('N',TH.c2,.18),lS=label('S',TH.c3,.18);g.add(tri.o,box,aG,aN,aS,lG,lN,lS);
+  const Lm=2,s=1.3;let al,acc,moving,t,v,x,wait,gv,P0,d,n;
+  function reset(){gv=GV[P.g];al=P.a*Math.PI/180;acc=gv*(Math.sin(al)-P.mu*Math.cos(al));moving=acc>1e-6;t=0;v=0;x=0;wait=0;
+    d=new THREE.Vector3(Math.cos(al),-Math.sin(al),0);n=new THREE.Vector3(Math.sin(al),Math.cos(al),0);
+    const H=Lm*s*Math.sin(al),W=Lm*s*Math.cos(al);P0=new THREE.Vector3(-W/2,-1.1+H,0);const B=P0.clone().addScaledVector(d,Lm*s),C=new THREE.Vector3(P0.x,-1.1,0);tri.set([P0,B,C,P0]);box.rotation.z=-al}
+  reset();
+  g.userData.reset=reset;
+  g.userData.tick=()=>{if(moving){if(x<Lm){t=Math.min(t+simDt,Math.sqrt(2*Lm/acc));v=acc*t;x=Math.min(Lm,acc*t*t/2)}else{wait+=simDt;if(wait>1)reset()}}
+    const c=P0.clone().addScaledVector(d,Math.min(x*s+.2,Lm*s-.2)).addScaledVector(n,.1);box.position.copy(c);
+    const k=.055,Gm=gv,Nm=gv*Math.cos(al),Sm=moving?P.mu*gv*Math.cos(al):gv*Math.sin(al);
+    const vG=new THREE.Vector3(0,-Gm*k,0),vN=n.clone().multiplyScalar(Nm*k),vS=d.clone().multiplyScalar(-Sm*k);
+    aG.userData.set(c,vG);aN.userData.set(c,vN);aS.userData.set(c,vS);
+    lG.position.copy(c).add(vG).add(new THREE.Vector3(.12,0,0));lN.position.copy(c).add(vN).addScaledVector(n,.12);lS.position.copy(c).add(vS).addScaledVector(n,.14);lS.visible=Sm*k>.03};
+  g.userData.read=()=>moving?[['Gyorsulás',fm(acc,2)+' m/s²'],['Sebesség',fm(v,2)+' m/s'],['Megtett út',fm(x,2)+' m'],['Idő',fm(t,2)+' s'],['Sebesség az alján',fm(Math.sqrt(2*acc*Lm),2)+' m/s']]
+    :[['Állapot','nem csúszik meg'],['Ok','tg α = '+fm(Math.tan(al),2)+' ≤ μ = '+fm(P.mu,2)],['Tapadási súrlódás',fm(gv*Math.sin(al),2)+' N']];
+  g.userData.graph={l:'Sebesség (m/s)',v:()=>v};
+  return g}},
+{n:'Bolygópálya',cat:'Gravitáció',f:'T² = a³ / M (év, CSE, Nap-tömeg)',params:[{k:'r',l:'Távolság',min:.4,max:2,step:.05,val:1,u:'CSE'},{k:'vf',l:'Sebesség',min:.3,max:1.6,step:.01,val:1,u:'× kör'},{k:'M',l:'Csillag',min:.5,max:2,step:.1,val:1,u:'Nap'}],
+make(P){
+  const g=new THREE.Group();g.rotation.x=.95;
+  const star=new THREE.Mesh(new THREE.IcosahedronGeometry(.15,3),fres(C2,true)),halo=holo(new THREE.IcosahedronGeometry(.24,2),C2,{edges:false}),pl=new THREE.Mesh(new THREE.IcosahedronGeometry(.06,2),fres(C3,true));
+  const trail=dynLine(800,C1,.85),orb=dynLine(181,C1,.25),vA=arrow(C3),secG=new THREE.Group();g.add(star,halo,pl,trail.o,orb.o,vA,secG);
+  let GM,x,y,vx,vy,t,s,bound,a,e,T,ts,secPts,secT,secN,Tm,cross0,away;
+  const dp=(px,py)=>new THREE.Vector3(px*s,0,-py*s);
+  function reset(){GM=4*Math.PI*Math.PI*P.M;x=P.r;y=0;vx=0;vy=P.vf*Math.sqrt(GM/P.r);t=0;away=0;
+    const eps=vy*vy/2-GM/P.r,h=P.r*vy;bound=eps<-1e-9;e=Math.sqrt(Math.max(0,1+2*eps*h*h/(GM*GM)));
+    if(bound){a=-GM/(2*eps);T=Math.pow(a,1.5)/Math.sqrt(P.M);s=1.55/Math.max(a*(1+e),P.r)}else{a=Infinity;T=Infinity;s=1.55/(P.r*3.2)}
+    ts=bound?Math.max(.25,T/8):.25;star.scale.setScalar(Math.pow(P.M,.33));halo.scale.setScalar(Math.pow(P.M,.33));
+    trail.clear();clearGroup(secG);secPts=[dp(x,y)];secT=0;secN=0;Tm=null;cross0=0;
+    if(bound){const p=a*(1-e*e),thp=P.vf>=1?0:Math.PI,pts=[];for(let i=0;i<=180;i++){const q=i/180*Math.PI*2,r=p/(1+e*Math.cos(q-thp));pts.push(dp(r*Math.cos(q),r*Math.sin(q)))}orb.set(pts)}else orb.set([])}
+  reset();
+  g.userData.reset=reset;
+  g.userData.tick=()=>{
+    let rem=simDt*ts;
+    while(rem>1e-9){const r=Math.hypot(x,y),h=Math.min(rem,.0015*Math.pow(r,1.5)/Math.sqrt(P.M)+1e-6),py=y;
+      let r3=r*r*r;vx+=-GM*x/r3*h/2;vy+=-GM*y/r3*h/2;x+=vx*h;y+=vy*h;const r2=Math.hypot(x,y);r3=r2*r2*r2;vx+=-GM*x/r3*h/2;vy+=-GM*y/r3*h/2;
+      t+=h;rem-=h;secT+=h;if(py<0&&y>=0&&x>0){Tm=t-cross0;cross0=t}}
+    const p=dp(x,y);pl.position.copy(p);if(simDt>0)trail.push(p);vA.userData.set(p,new THREE.Vector3(vx,0,-vy).multiplyScalar(.035));
+    if(bound&&simDt>0){secPts.push(p.clone());if(secT>=T/12){const pos=[];for(let i=0;i<secPts.length-1;i++){pos.push(0,0,0,secPts[i].x,secPts[i].y,secPts[i].z,secPts[i+1].x,secPts[i+1].y,secPts[i+1].z)}
+        const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+        secG.add(new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:themed(C1),transparent:true,opacity:secN%2?.1:.24,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})));
+        if(secG.children.length>12){const o=secG.children.shift();o.geometry.dispose();o.material.dispose()}secN++;secT-=T/12;secPts=[p.clone()]}}
+    if(!bound&&Math.hypot(x,y)*s>2.1){away+=simDt;if(away>.6)reset()}};
+  g.userData.read=()=>{const r=Math.hypot(x,y),v=Math.hypot(vx,vy);const kind=!bound?(Math.abs(e-1)<.01?'parabola (szökik)':'hiperbola (szökik)'):e<.02?'kör':'ellipszis';
+    return[['Távolság',fm(r,2)+' CSE'],['Sebesség',fm(v*4.74,1)+' km/s'],['Pálya',kind+(bound?', e = '+fm(e,2):'')],['Keringési idő',bound?fm(T,2)+' év (Kepler)':'nincs'],['Mért keringési idő',Tm?fm(Tm,2)+' év':bound?'mérés...':''],['Szökési sebesség itt',fm(Math.sqrt(2*GM/r)*4.74,1)+' km/s']]};
+  g.userData.graph={l:'Távolság (CSE)',v:()=>Math.hypot(x,y)};
+  return g}},
+{n:'Haladó hullám',cat:'Hullám',f:'λ = v / f · T = 1 / f',params:[{k:'A',l:'Amplitúdó',min:.05,max:.5,step:.01,val:.25,u:'m'},{k:'f',l:'Frekvencia',min:.2,max:3,step:.05,val:1,u:'Hz'},{k:'v',l:'Terjedési seb.',min:.5,max:4,step:.1,val:1.5,u:'m/s'}],
+make(P){
+  const g=new THREE.Group(),N=241,line=dynLine(N,C1,.95),axis=dynLine(2,C1,.22),br=dynLine(8,C3,.9);axis.set([{x:-1.6,y:0},{x:1.6,y:0}]);
+  const mark=new THREE.Mesh(new THREE.IcosahedronGeometry(.07,2),fres(C2,true)),beads=[];g.add(line.o,axis.o,br.o,mark);
+  for(let i=0;i<N;i+=12){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.03,1),fres(C1,true));b.userData.i=i;beads.push(b);g.add(b)}
+  const lamL=label('λ',TH.c3,.24);g.add(lamL);
+  const s=.8,X0=-1.6,pts=[];for(let i=0;i<N;i++)pts.push(new THREE.Vector3());let t=0;
+  const yAt=(xm)=>P.A*Math.sin(2*Math.PI*P.f/P.v*xm-2*Math.PI*P.f*t);
+  g.userData.tick=()=>{t+=simDt;
+    for(let i=0;i<N;i++){const xm=i/(N-1)*4;pts[i].set(X0+xm*s,yAt(xm)*s,0)}line.set(pts);beads.forEach(b=>b.position.copy(pts[b.userData.i]));mark.position.copy(pts[60]);
+    const lam=P.v/P.f,k=2*Math.PI/lam,w=2*Math.PI*P.f;let xc=((Math.PI/2+w*t)/k)%lam;while(xc<.25)xc+=lam;
+    if(lam<3.6&&xc+lam<=4){const yb=P.A*s+.14,x1=X0+xc*s,x2=X0+(xc+lam)*s;br.set([{x:x1,y:yb-.08},{x:x1,y:yb+.04},{x:x1,y:yb},{x:x2,y:yb},{x:x2,y:yb+.04},{x:x2,y:yb-.08}]);lamL.visible=true;lamL.position.set((x1+x2)/2,yb+.16,0)}else{br.set([]);lamL.visible=false}};
+  g.userData.read=()=>{const lam=P.v/P.f;return[['Hullámhossz λ',fm(lam,2)+' m'],['Periódusidő T',fm(1/P.f,2)+' s'],['Körfrekvencia ω',fm(2*Math.PI*P.f,2)+' rad/s'],['Hullámszám k',fm(2*Math.PI/lam,2)+' rad/m'],['Részecske max. seb.',fm(P.A*2*Math.PI*P.f,2)+' m/s']]};
+  g.userData.graph={l:'Kitérés 1 m-nél (m)',v:()=>yAt(1)};
+  return g}},
+{n:'Állóhullám',cat:'Hullám',f:'fₙ = n·v / 2L, L = 2 m (lassítva)',params:[{k:'n',l:'Felhang (n)',min:1,max:6,step:1,val:2,u:''},{k:'v',l:'Hullámseb.',min:5,max:60,step:1,val:20,u:'m/s'},{k:'A',l:'Amplitúdó',min:.1,max:.4,step:.01,val:.25,u:''}],
+make(P){
+  const g=new THREE.Group(),N=201,line=dynLine(N,C1,.95),e1=dynLine(N,C1,.18),e2=dynLine(N,C1,.18),nodes=new THREE.Group(),Lm=2,s=1.6,X0=-1.6;g.add(line.o,e1.o,e2.o,nodes);
+  const pts=[],p1=[],p2=[];for(let i=0;i<N;i++){pts.push(new THREE.Vector3());p1.push(new THREE.Vector3());p2.push(new THREE.Vector3())}let t=0;
+  function reset(){clearGroup(nodes);for(let k=0;k<=P.n;k++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.055,2),fres(C2,true));m.position.set(X0+k*Lm/P.n*s,0,0);nodes.add(m)}
+    for(let i=0;i<N;i++){const xm=i/(N-1)*Lm,a=P.A*Math.sin(P.n*Math.PI*xm/Lm);p1[i].set(X0+xm*s,a,0);p2[i].set(X0+xm*s,-a,0)}e1.set(p1);e2.set(p2)}
+  reset();
+  g.userData.reset=reset;
+  g.userData.tick=()=>{t+=simDt;const c=Math.cos(2*Math.PI*.7*t);for(let i=0;i<N;i++){const xm=i/(N-1)*Lm;pts[i].set(X0+xm*s,P.A*Math.sin(P.n*Math.PI*xm/Lm)*c,0)}line.set(pts)};
+  g.userData.read=()=>[['Frekvencia fₙ',fm(P.n*P.v/(2*Lm),1)+' Hz'],['Hullámhossz λₙ',fm(2*Lm/P.n,2)+' m'],['Alapfrekvencia f₁',fm(P.v/(2*Lm),1)+' Hz'],['Csomópontok',String(P.n+1)],['Duzzadóhelyek',String(P.n)]];
+  return g}},
+{n:'Interferencia',cat:'Hullám',f:'erősítés: Δs = k·λ, kioltás: Δs = (k + ½)·λ',params:[{k:'lam',l:'Hullámhossz',min:.2,max:1,step:.01,val:.45,u:'m'},{k:'d',l:'Források távolsága',min:.2,max:1.6,step:.05,val:.9,u:'m'}],
+make(P){
+  const g=new THREE.Group();g.rotation.x=.6;g.scale.setScalar(.82);
+  const NX=72,pos=new Float32Array(NX*NX*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const ptsO=new THREE.Points(geo,ptsMat(C1));ptsO.frustumCulled=false;const s1=new THREE.Mesh(new THREE.IcosahedronGeometry(.06,2),fres(C2,true)),s2=s1.clone();g.add(ptsO,s1,s2);let t=0;
+  g.userData.tick=()=>{t+=simDt;const k=2*Math.PI/P.lam,w=2*Math.PI*.8,hx=P.d/2;s1.position.set(-hx,0,0);s2.position.set(hx,0,0);let i=0;
+    for(let a=0;a<NX;a++)for(let b=0;b<NX;b++){const x=-1.6+3.2*a/(NX-1),z=-1.6+3.2*b/(NX-1),r1=Math.hypot(x+hx,z),r2=Math.hypot(x-hx,z);
+      const y=.11*(Math.sin(k*r1-w*t)/Math.sqrt(1+2.5*r1)+Math.sin(k*r2-w*t)/Math.sqrt(1+2.5*r2));pos[i++]=x;pos[i++]=y;pos[i++]=z}
+    geo.attributes.position.needsUpdate=true};
+  g.userData.read=()=>[['Hullámhossz λ',fm(P.lam,2)+' m'],['Források távolsága d',fm(P.d,2)+' m'],['d / λ',fm(P.d/P.lam,2)],['Erősítési irányok',String(2*Math.floor(P.d/P.lam+1e-9)+1)]];
+  return g}},
+{n:'Ponttöltések',cat:'Elektromosság',f:'F = k·|q₁·q₂| / r², k = 8,99·10⁹ N·m²/C²',params:[{k:'q1',l:'q₁',min:-5,max:5,step:1,val:3,u:'μC'},{k:'q2',l:'q₂',min:-5,max:5,step:1,val:-3,u:'μC'},{k:'d',l:'Távolság',min:2,max:20,step:1,val:10,u:'cm'}],
+make(P){
+  const g=new THREE.Group(),lines=new THREE.Group(),bodies=new THREE.Group();g.add(lines,bodies);
+  function reset(){clearGroup(lines);clearGroup(bodies);const ch=[{x:-.8,q:P.q1},{x:.8,q:P.q2}];
+    ch.forEach(c=>{if(!c.q)return;const col=c.q>0?C2:C1,m=new THREE.Mesh(new THREE.IcosahedronGeometry(.07+.025*Math.abs(c.q),3),fres(col,true));m.position.set(c.x,0,0);bodies.add(m);const lb=label(c.q>0?'+':'−','#ffffff',.22);lb.position.set(c.x,0,0);bodies.add(lb)});
+    if(ch.some(c=>c.q))lines.add(traceField(ch.map(c=>({x:c.x,y:0,q:c.q})),{planes:3,perUnit:3}))}
+  reset();
+  g.userData.reset=reset;g.userData.tick=()=>{lines.rotation.x+=simDt*.15};
+  g.userData.read=()=>{const k=8.99e9,r=P.d/100,q1=P.q1*1e-6,q2=P.q2*1e-6,F=k*Math.abs(q1*q2)/(r*r),Em=k*Math.abs(q1-q2)/((r/2)*(r/2));
+    return[['Coulomb-erő',sci(F,2)+' N'],['Jelleg',!q1||!q2?'nincs erő':q1*q2>0?'taszítás':'vonzás'],['Térerősség középen',sci(Em,2)+' N/C'],['Megjegyzés','a vonalak alakja csak a töltések arányától függ']]};
+  return g}},
+{n:'Áramjárta vezető',cat:'Elektromosság',f:'B = μ₀·I / (2π·r)',params:[{k:'I',l:'Áramerősség',min:-20,max:20,step:.5,val:10,u:'A'},{k:'r',l:'Mérési távolság',min:1,max:10,step:.5,val:3,u:'cm'}],
+make(P){
+  const g=new THREE.Group(),wire=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,3,12),fres(C3,true));g.add(wire);
+  const rings=[],arrows=[],cur=[];
+  [-.9,0,.9].forEach(hy=>[.35,.7,1.05,1.4].forEach((r,ri)=>{const pts=[];for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,hy,Math.sin(a)*r))}
+    const L=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm(C1,.55-ri*.1));g.add(L);rings.push(L);
+    for(let j=0;j<5;j++){const c=new THREE.Mesh(coneG,fres(C1,true));c.userData={r,hy,a0:j/5*Math.PI*2};g.add(c);arrows.push(c)}}));
+  for(let j=0;j<6;j++){const c=new THREE.Mesh(coneG,fres(C2,true));c.scale.setScalar(1.3);c.userData.y0=-1.5+j*.5;g.add(c);cur.push(c)}
+  const meas=dynLine(73,C3,.95);g.add(meas.o);let t=0;
+  g.userData.tick=()=>{t+=simDt;const sg=Math.sign(P.I),sp=.25+Math.abs(P.I)/20;
+    const rm=.12*P.r,pts=[];for(let i=0;i<=72;i++){const a=i/72*Math.PI*2;pts.push({x:Math.cos(a)*rm,y:0,z:Math.sin(a)*rm})}meas.set(pts);
+    arrows.forEach(c=>{c.visible=!!sg;if(!sg)return;const u=c.userData,a=u.a0-sg*t*sp/u.r*.5;c.position.set(Math.cos(a)*u.r,u.hy,Math.sin(a)*u.r);c.quaternion.setFromUnitVectors(YAX,new THREE.Vector3(Math.sin(a)*sg,0,-Math.cos(a)*sg))});
+    cur.forEach(c=>{c.visible=!!sg;if(!sg)return;let y=c.userData.y0+sg*((t*sp*.6)%.5);if(y>1.5)y-=3;if(y<-1.5)y+=3;c.position.set(0,y,0);c.rotation.set(sg>0?0:Math.PI,0,0)})};
+  g.userData.read=()=>{const B=2e-7*Math.abs(P.I)/(P.r/100);return[['Mágneses indukció',fm(B*1e6,1)+' μT ('+fm(P.r,1)+' cm-re)'],['1 cm-re',fm(2e-7*Math.abs(P.I)/.01*1e6,0)+' μT'],['Összehasonlítás','Föld mágneses tere ≈ 25-65 μT'],['Irány','jobbkéz-szabály: hüvelykujj az áram felé']]};
+  return g}},
+{n:'Rúdmágnes',cat:'Elektromosság',f:'az erővonalak É-ból D felé mutatnak (a mágnesen kívül)',params:[{k:'m',l:'Elrendezés',type:'choice',opts:['Egy mágnes','Kettő: vonzás','Kettő: taszítás'],val:0}],
+make(P){
+  const g=new THREE.Group(),lines=new THREE.Group(),bodies=new THREE.Group();g.add(lines,bodies);
+  const bar=(xS,xN)=>{const mid=(xS+xN)/2;[[xS,C1,'D'],[xN,C2,'É']].forEach(([xp,col,tx])=>{const half=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(xN-xS)/2,.26,.26),fres(col,true));half.position.set((xp+mid)/2,0,0);bodies.add(half);const lb=label(tx,'#ffffff',.2);lb.position.set((xp+mid)/2,0,.2);bodies.add(lb)})};
+  function reset(){clearGroup(lines);clearGroup(bodies);let poles;
+    if(P.m==0){poles=[{x:-.55,q:-1},{x:.55,q:1}];bar(-.55,.55)}
+    else if(P.m==1){poles=[{x:-1.55,q:-1},{x:-.45,q:1},{x:.45,q:-1},{x:1.55,q:1}];bar(-1.55,-.45);bar(.45,1.55)}
+    else{poles=[{x:-1.55,q:-1},{x:-.45,q:1},{x:.45,q:1},{x:1.55,q:-1}];bar(-1.55,-.45);bar(1.55,.45)}
+    lines.add(traceField(poles.map(p=>({x:p.x,y:0,q:p.q})),{planes:3,perUnit:9,box:2.2}))}
+  reset();
+  g.userData.reset=reset;g.userData.tick=()=>{lines.rotation.x+=simDt*.12};
+  g.userData.read=()=>[['Erővonalak','É → D, a mágnesen kívül'],['Kölcsönhatás',P.m==0?'egy mágnes':P.m==1?'É-D szemben: vonzás':'É-É szemben: taszítás'],['Modell','pólusmodell (közelítés)']];
+  return g}}
+];
+const CATS=['Mozgás','Gravitáció','Hullám','Elektromosság'];
+let phyIdx=-1,phySim=null,phyView=null,phyP={},phyRun=true,graphBuf=[],phyReadT=0;const GMAX=360;
+const phyPanel=$('phyPanel');
+function phyRenderCats(){$('phyCats').innerHTML=CATS.map(c=>`<button data-c="${c}" class="${phySim&&phySim.cat===c?'on':''}">${c}</button>`).join('')}
+function phyRenderSims(cat){$('phySims').innerHTML=SIMS.filter(s=>s.cat===cat).map(s=>`<button data-s="${s.n}" class="${phySim===s?'on':''}">${s.n}</button>`).join('')}
+function phyRenderParams(){
+  const box=$('phyParams');if(!phySim){box.innerHTML='';return}
+  box.innerHTML=phySim.params.map(p=>p.type==='choice'
+    ?`<div class="prm"><span>${p.l}</span><div class="seg" data-k="${p.k}">${p.opts.map((o,i)=>`<button data-v="${i}" class="${phyP[p.k]==i?'on':''}">${o}</button>`).join('')}</div></div>`
+    :`<label class="prm"><span>${p.l}</span><input type="range" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${phyP[p.k]}"><output>${fm(phyP[p.k],p.step<1?(p.step<.1?2:1):0)} ${p.u}</output></label>`).join('');
+}
+function phyChanged(){if(phyView&&phyView.userData.reset)phyView.userData.reset();graphBuf=[]}
+$('phyParams').addEventListener('input',e=>{const r=e.target.closest('input[data-k]');if(!r)return;const p=phySim.params.find(q=>q.k===r.dataset.k);phyP[p.k]=+r.value;r.nextElementSibling.textContent=fm(phyP[p.k],p.step<1?(p.step<.1?2:1):0)+' '+p.u;phyChanged()});
+$('phyParams').addEventListener('click',e=>{const b=e.target.closest('.seg[data-k] button');if(!b)return;const k=b.parentElement.dataset.k;phyP[k]=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));phyChanged()});
+$('phyCats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const first=SIMS.find(s=>s.cat===b.dataset.c);showSim(first)});
+$('phySims').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)showSim(SIMS.find(s=>s.n===b.dataset.s))});
+$('phyRun').onclick=()=>{phyRun=!phyRun;$('phyRun').textContent=phyRun?'Szünet':'Folytatás'};
+$('phyReset').onclick=()=>{phyChanged();phyRun=true;$('phyRun').textContent='Szünet'};
+function showSim(sim){
+  phySim=sim;phyP={};sim.params.forEach(p=>phyP[p.k]=p.val);graphBuf=[];
+  const m={n:sim.n,phy:true,info:{title:sim.n,sub:sim.f,rows:[]},make(){phyView=sim.make(phyP);return phyView}};
+  if(phyIdx<0){models.push(m);phyIdx=models.length-1}else models[phyIdx]=m;
+  holder.quaternion.identity();vx=vy=0;pendX=pendY=0;tScale=1;setModel(phyIdx);statEl.textContent=sim.cat;
+  phyRenderCats();phyRenderSims(sim.cat);phyRenderParams();
+}
+function drawGraph(){
+  const c=$('phyGraph'),G=phyView&&phyView.userData.graph;c.style.display=G?'block':'none';if(!G)return;
+  const W=c.clientWidth||300,H=70,dpr=Math.min(devicePixelRatio,2);if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=H*dpr}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  x.font='12px system-ui,sans-serif';x.fillStyle='rgba(220,250,255,.75)';x.fillText(G.l,8,14);
+  if(graphBuf.length<2)return;
+  let mn=Math.min(...graphBuf),mx=Math.max(...graphBuf);if(mx-mn<1e-6){mx+=1;mn-=1}const pd=(mx-mn)*.12;mn-=pd;mx+=pd;
+  const Y=v=>H-(v-mn)/(mx-mn)*H;
+  if(mn<0&&mx>0){x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke()}
+  x.strokeStyle=TH.c1;x.lineWidth=2;x.beginPath();graphBuf.forEach((v,i)=>{const px=i/(GMAX-1)*W;i?x.lineTo(px,Y(v)):x.moveTo(px,Y(v))});x.stroke();
+  x.textAlign='right';x.fillStyle=TH.c1;x.fillText(fm(graphBuf[graphBuf.length-1],2),W-8,14);x.textAlign='left';
+}
+function phyFrame(dt){
+  simDt=phyRun?dt:0;
+  if(!models[ci]||!models[ci].phy||!phyView)return;
+  if(phyView.userData.graph&&simDt>0){graphBuf.push(phyView.userData.graph.v());if(graphBuf.length>GMAX)graphBuf.shift()}
+  if(!phyPanel.hidden)drawGraph();
+  phyReadT+=dt;if(phyReadT>.2&&phyView.userData.read){phyReadT=0;renderInfo({title:phySim.n,sub:phySim.f,rows:phyView.userData.read()})}
+}
+
+/* ---------- lapok (sheet) kezelése ---------- */
+function openSheet(id){
+  ['molPanel','phyPanel'].forEach(x=>{if(x!==id)$(x).hidden=true});['atomPanel','colPanel','remPanel'].forEach(x=>$(x).hidden=true);
+  $(id).hidden=false;document.body.classList.add('sheet-open');
+}
+function closeSheet(id){$(id).hidden=true;if($('molPanel').hidden&&$('phyPanel').hidden)document.body.classList.remove('sheet-open')}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet(b.dataset.close));
+document.querySelectorAll('.mini-t').forEach(b=>b.onclick=()=>{const sh=b.closest('.sheet'),m=sh.classList.toggle('mini');b.textContent=m?'▴':'▾';b.setAttribute('aria-label',m?'Kinyitás':'Összecsukás')});
+$('bMol').onclick=()=>{openSheet('molPanel');molEnsure();molRenderSugg();if(!mol.atoms.length)molPreset('Víz')};
+$('bPhy').onclick=()=>{openSheet('phyPanel');if(!phySim)showSim(SIMS[0]);else if(ci!==phyIdx)showSim(phySim);phyRenderCats();phyRenderSims(phySim.cat);phyRenderParams()};
+$('bMore').onclick=e=>{const m=$('more');m.hidden=!m.hidden;e.currentTarget.classList.toggle('on',!m.hidden);e.currentTarget.setAttribute('aria-expanded',String(!m.hidden))};
+
+window.holoDebug={mol,molStep,MP_,onTap,molPreset,get cur(){return cur},molG,SIMS,showSim};
+/* ---------- koppintás: atom kijelölése ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function onTap(cx,cy){
+  if(cur!==molG||!molMeshes.length)return;
+  ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+  const hit=ray.intersectObjects(molMeshes.map(o=>o.m),false)[0];
+  if(hit){molSelect(molMeshes.findIndex(o=>o.m===hit.object));molPlace();statEl.textContent='Kijelölve: '+EL[mol.atoms[mol.sel].z-1].name}
+}
+
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
 $('bCam').onclick=e=>{showPrev=!showPrev;$('prev').classList.toggle('show',showPrev);e.currentTarget.classList.toggle('on',showPrev)};
@@ -649,7 +1182,7 @@ $('bMir').onclick=e=>{flipX=!flipX;e.currentTarget.classList.toggle('on',flipX);
 const ptr=new Map();let tz=null,lastTap=0,lastPT=0;
 cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);
-  if(ptr.size==0){if(e.timeStamp-lastTap<300)setModel(ci+1);lastTap=e.timeStamp}
+  if(ptr.size==0){const sp=models[ci]&&(models[ci].phy||models[ci].mol);if(!sp&&e.timeStamp-lastTap<300)setModel(ci+1);lastTap=e.timeStamp;downInfo={x:e.clientX,y:e.clientY,t:e.timeStamp}}
   ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPT=e.timeStamp;vx=vy=0;
 });
 cv.addEventListener('pointermove',e=>{
@@ -659,11 +1192,12 @@ cv.addEventListener('pointermove',e=>{
   p.x=e.clientX;p.y=e.clientY;
   if(ptr.size==2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(!tz)tz={d0:Math.max(d,30),s0:tScale};tScale=clamp(tz.s0*d/tz.d0,.35,3.2)}
 });
-const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)tz=null;if(performance.now()-lastInput>80&&ptr.size==0){vx*=.2;vy*=.2}};
+let downInfo=null;
+const up=e=>{ptr.delete(e.pointerId);if(downInfo&&ptr.size==0&&e.type==='pointerup'&&Math.hypot(e.clientX-downInfo.x,e.clientY-downInfo.y)<10&&e.timeStamp-downInfo.t<350)onTap(e.clientX,e.clientY);if(ptr.size==0)downInfo=null;if(ptr.size<2)tz=null;if(performance.now()-lastInput>80&&ptr.size==0){vx*=.2;vy*=.2}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 /* ---------- fő ciklus ---------- */
-let last=performance.now(),fAvg=1/60,prDrop=performance.now();
+let last=performance.now(),fAvg=1/60,prDrop=performance.now(),sheetF=0,lastSF=0;
 function loop(now){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000);last=now;U.t.value+=dt;cool-=dt;
@@ -679,13 +1213,18 @@ function loop(now){
   const touching=ptr.size>0;
   if(!grabbing&&!touching){
     rotate(vx*dt,vy*dt);const k=Math.exp(-1.4*dt);vx*=k;vy*=k;
-    if(now-lastInput>2500&&Math.abs(vx)<.3&&Math.abs(vy)<.3)rotate(dt*.35,0);
+    if(now-lastInput>2500&&Math.abs(vx)<.3&&Math.abs(vy)<.3&&!(models[ci]&&models[ci].phy))rotate(dt*.35,0);
   }
-  scale+=(tScale-scale)*Math.min(1,dt*8);holder.scale.setScalar(scale);
+  scale+=(tScale-scale)*Math.min(1,dt*8);
+  {const sh=document.querySelector('.sheet:not([hidden])'),tf=sh?Math.min(.62,sh.offsetHeight/innerHeight):0;sheetF+=(tf-sheetF)*Math.min(1,dt*8);
+   if(Math.abs(sheetF-lastSF)>.001||(cam.view&&cam.view.enabled&&cam.view.fullWidth!==innerWidth)){lastSF=sheetF;const w=innerWidth,h=innerHeight;if(sheetF>.002)cam.setViewOffset(w,h,0,h*sheetF*.5,w,h);else cam.clearViewOffset()}}
+  holder.scale.setScalar(scale*(1-sheetF*.55));
   swapT=Math.min(1,swapT+dt*2.2);const e=1-Math.pow(1-swapT,3);cur.scale.setScalar(Math.max(.001,e));
   fading=fading.filter(m=>{m.scale.multiplyScalar(Math.exp(-9*dt));m.rotation.y+=dt*6;if(m.scale.x<.02){holder.remove(m);return false}return true});
+  phyFrame(dt);
   holder.traverse(o=>o.userData.tick&&o.userData.tick(U.t.value));
-  holder.position.y=.25+Math.sin(U.t.value*1.2)*.06;
+  const still=models[ci]&&(models[ci].phy||models[ci].mol);
+  holder.position.y=.25+(still?0:Math.sin(U.t.value*1.2)*.06);
   base.children[0].rotation.z=U.t.value*.3;grid.rotation.y=-U.t.value*.1;
   for(let i=0;i<PN;i++){let y=pp[i*3+1]+dt*.18;if(y>2.45)y=-1.75;pp[i*3+1]=y}
   pg.attributes.position.needsUpdate=true;
