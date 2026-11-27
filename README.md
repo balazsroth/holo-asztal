@@ -18,6 +18,9 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
 - **Atommodell:** beírsz egy elemet (vegyjel, magyar név vagy rendszám), és megjelenik a Bohr-féle atommodellje: protonok és neutronok a magban, elektronok a héjakon, mellette rendszám, atomtömeg, kategória, elektronhéjak és pontos elektronkonfiguráció. Mind a 118 elem benne van.
 - **Saját modell:** GLB, OBJ vagy STL fájl betöltése, automatikus középre igazítással és méretezéssel
 - **Színek:** 6 téma (Cián, Iron Man, Mátrix, Plazma, Láva, Jég) vagy saját szín, a választás megmarad
+- **Diák távirányító:** a Holo Asztallal egy másik eszközön futó diavetítést lapozhatsz (gombbal vagy csippentés + oldalra húzás). A diák oldalán egy sor kell hozzá:
+  `<script src="https://balazsroth.github.io/holo-asztal/remote.js" defer></script>`
+  Utána Shift + H (vagy `HoloRemote.start()`) megjelenít egy 5 jegyű kódot, ezt kell beírni a Holo Asztal „Diák” paneljén. A lapozás nyílbillentyűként érkezik, vagy `holo-remote` eseményként.
 - Kamera-előnézet a kézfelismerés ellenőrzéséhez, tükrözés kapcsoló
 - A képernyő nem alszik el használat közben
 

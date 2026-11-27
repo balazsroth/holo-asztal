@@ -56,6 +56,18 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #sw i{flex:none;width:22px;height:22px;border-radius:50%}
 .own{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:14px}
 .own input{width:56px;height:40px;border:0;padding:0;background:none;border-radius:8px}
+#remPanel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);width:min(400px,calc(100vw - 24px));padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#remPanel[hidden]{display:none}
+#remPanel .ttl{font-weight:700}
+#remPanel .hint{font-size:13px;opacity:.7;margin:6px 0 10px}
+#remPanel .row{display:flex;gap:8px}
+#remPanel .row>*{flex:1}
+#remCode{font:600 20px system-ui,sans-serif;letter-spacing:.2em;text-align:center;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;min-height:46px;user-select:text;-webkit-user-select:text;min-width:0}
+#remStat{font-size:14px;margin:10px 0;color:var(--c)}
+#remPanel .big button{min-height:56px;font-size:17px}
+#remPanel button:disabled{opacity:.4}
+#flash{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);font:800 clamp(28px,9vw,56px)/1 system-ui,sans-serif;color:var(--c);text-shadow:0 0 24px var(--c);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;white-space:nowrap}
+#flash.show{opacity:1;transform:translate(-50%,-50%) scale(1);transition:none}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0a3540,#02060b 70%);z-index:5;overflow:auto;touch-action:auto}
 #start .box{max-width:420px}
 #start h1{font-size:44px;line-height:1.05;color:var(--c);text-shadow:0 0 20px var(--c);margin-bottom:12px;text-align:center}
@@ -75,6 +87,15 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="hud"><div id="name">Holo Asztal</div><div id="stat">Indításra vár</div></div>
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
 <div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
+<div id="flash" aria-live="polite"></div>
+<div id="remPanel" hidden>
+  <div class="ttl">Diák távirányító</div>
+  <p class="hint">A diák oldalán nyomj Shift + H-t, és írd be az ott megjelenő kódot.</p>
+  <div class="row"><input id="remCode" inputmode="numeric" maxlength="5" placeholder="5 jegyű kód" autocomplete="off" aria-label="Párosító kód"><button id="remGo">Csatlakozás</button></div>
+  <div id="remStat">Nincs kapcsolat</div>
+  <div class="row big"><button id="remPrev">‹ Előző</button><button id="remNext">Következő ›</button></div>
+  <p class="hint">Kézzel: csippents, és húzd gyorsan oldalra. Balra húzva előre lapoz, jobbra vissza.</p>
+</div>
 <div id="colPanel" hidden>
   <div class="ttl">Hologram színe</div>
   <div id="sw"></div>
@@ -92,6 +113,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <button id="bAtom">Atom</button>
   <button id="bLoad">Saját modell</button>
   <button id="bCol">Szín</button>
+  <button id="bRem">Diák</button>
   <input id="fileIn" type="file" accept=".glb,.gltf,.obj,.stl" hidden>
 </div>
 <div id="start"><div class="box">
@@ -267,7 +289,7 @@ function onHands(r,hdt,now){
     h.fist=a.tips<.95;
     if(h.fist){h.pinch=false;if(h.fistT>=0)h.fistT+=hdt}else h.fistT=0;
     if(!h.fist){if(!h.pinch&&a.pd<.33&&a.tips>1.05){h.pinch=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}else if(h.pinch&&a.pd>.5)h.pinch=false}
-    if(h.fistT>.45&&cool<=0){setModel(ci+1);cool=1.4;h.fistT=-1}
+    if(h.fistT>.45&&cool<=0&&!remoteOn){setModel(ci+1);cool=1.4;h.fistT=-1}
     h.L=L;
   });
   for(const k of[...st.keys()])if(!seen.has(k))st.delete(k);
@@ -281,9 +303,16 @@ function onHands(r,hdt,now){
   }else{
     zoom=null;
     if(g.length==1){const h=g[0];
+      if(remoteOn){
+        // távirányító módban a csippentett kéz oldalra húzása lapoz, forgatás helyett
+        if(!h.was){h.sx=h.x;h.fired=false}
+        else if(!h.fired&&Math.abs(h.x-h.sx)>.14){slide(h.x<h.sx?'next':'prev');h.fired=true}
+        statEl.textContent=h.fired?'Engedd el, aztán lapozhatsz újra':'Húzd oldalra a lapozáshoz';
+      }else{
       if(h.was){const rx=(h.x-h.ox)*GAIN,ry=(h.y-h.oy)*GAIN*innerHeight/innerWidth;pendX+=rx;pendY+=ry;
         if(hdt>0){vx=clamp(rx/hdt,-12,12);vy=clamp(ry/hdt,-12,12)}}
       statEl.textContent='Megfogva: húzd a forgatáshoz';
+      }
     }else statEl.textContent=hs.length?(hs.some(h=>h.fist)?'Ököl: váltás...':(hs.length==1?'1 kéz látszik: csippents':'2 kéz látszik')):'Nem látok kezet';
   }
   hs.forEach(h=>h.was=h.pinch);
@@ -565,6 +594,49 @@ $('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)app
 $('colIn').addEventListener('input',e=>applyTheme(fromMain(e.target.value)));
 $('bCol').onclick=e=>{const p=$('colPanel');p.hidden=!p.hidden;e.currentTarget.classList.toggle('on',!p.hidden)};
 try{const sv=JSON.parse(localStorage.getItem('holo-theme')||'null');if(sv&&sv.c1)applyTheme(sv)}catch(e){}
+
+/* ---------- diák távirányító (Supabase Realtime) ---------- */
+const SB_URL='https://tuqrsvcduyeeuxhqrgcs.supabase.co',SB_KEY='sb_publishable_2skOUSLCLPyEQ7V-neEgqg_0wVJJIi3';
+const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+let remoteOn=false,rClient=null,rCh=null,pingTimer=null,flashTimer=null;
+const remStat=$('remStat'),remCode=$('remCode');
+function rStatus(t,ok){remStat.textContent=t;remStat.style.color=ok===false?'#ff8a8a':ok?'var(--c3)':'var(--c)'}
+function loadSb(){return new Promise((res,rej)=>{if(window.supabase&&window.supabase.createClient)return res();const sc=document.createElement('script');sc.src=SB_LIB;sc.onload=()=>res();sc.onerror=()=>rej(new Error('nem töltődött be a kapcsolódó könyvtár'));document.head.appendChild(sc)})}
+function sendCmd(c){if(rCh)rCh.send({type:'broadcast',event:'cmd',payload:{c}})}
+function flash(t){const f=$('flash');f.textContent=t;f.classList.add('show');clearTimeout(flashTimer);flashTimer=setTimeout(()=>f.classList.remove('show'),60)}
+function slide(dir){if(!rCh)return;sendCmd(dir);flash(dir==='next'?'Következő ›':'‹ Előző');U.boost.value=.5;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+async function rConnect(){
+  const code=remCode.value.replace(/\D/g,'');
+  if(code.length!==5){rStatus('A kód 5 számjegyből áll.',false);return}
+  rDisconnect(true);rStatus('Kapcsolódás...');
+  try{
+    await loadSb();
+    rClient=rClient||window.supabase.createClient(SB_URL,SB_KEY);
+    rCh=rClient.channel('holo-slides-'+code,{config:{broadcast:{self:false}}});
+    rCh.on('broadcast',{event:'pong'},m=>{
+      clearTimeout(pingTimer);
+      if(m.payload&&m.payload.closed){rStatus('A diák oldala bontotta a kapcsolatot.',false);return}
+      rStatus('Kapcsolódva'+(m.payload&&m.payload.title?': '+m.payload.title:''),true);
+    }).subscribe(st=>{
+      if(st==='SUBSCRIBED'){sendCmd('ping');rStatus('Várakozás a diák oldalára...');clearTimeout(pingTimer);
+        pingTimer=setTimeout(()=>rStatus('Nem jött válasz. Biztos jó a kód, és nyitva van a diák oldala?',false),5000)}
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')rStatus('Nem sikerült kapcsolódni.',false);
+    });
+    remoteOn=true;$('remGo').textContent='Bontás';$('bRem').classList.add('on');
+    try{localStorage.setItem('holo-remote-code',code)}catch(e){}
+  }catch(e){console.error(e);rStatus('Hiba: '+e.message,false)}
+}
+function rDisconnect(quiet){
+  clearTimeout(pingTimer);
+  if(rCh){sendCmd('bye');rClient.removeChannel(rCh)}
+  rCh=null;remoteOn=false;$('remGo').textContent='Csatlakozás';
+  if(!quiet)rStatus('Nincs kapcsolat');
+}
+$('remGo').onclick=()=>rCh?rDisconnect():rConnect();
+remCode.addEventListener('keydown',e=>{if(e.key==='Enter')rConnect()});
+$('remNext').onclick=()=>slide('next');$('remPrev').onclick=()=>slide('prev');
+$('bRem').onclick=()=>{const p=$('remPanel');p.hidden=!p.hidden;$('bRem').classList.toggle('on',!p.hidden||remoteOn)};
+try{remCode.value=localStorage.getItem('holo-remote-code')||''}catch(e){}
 
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
