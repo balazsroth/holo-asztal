@@ -1,2 +1,28 @@
-# holo-asztal
-Kézzel vezérelt hologram a telefonon: MediaPipe kézkövetés + Three.js
+# Holo Asztal
+
+Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzővel felfelé: az előlapi kamera követi a kezed, te pedig a levegőben forgatod és nagyítod a 3D modellt.
+
+**Kipróbálás:** https://balazsroth.github.io/holo-asztal/
+
+## Irányítás
+
+- **Csippentés + húzás:** forgatás
+- **Elengedés mozgás közben:** tovább pörög
+- **Két kézzel csippentés, szét/össze húzás:** nagyítás
+- **Ököl fél másodpercig:** következő modell
+- Kamera nélkül ujjal is megy: húzás forgat, két ujj nagyít, dupla koppintás vált
+
+## Funkciók
+
+- 5 beépített hologram: Ív-reaktor, Bolygó, DNS-spirál, Kristály, Hiperkocka
+- **Saját modell:** GLB, OBJ vagy STL fájl betöltése, automatikus középre igazítással és méretezéssel
+- Kamera-előnézet a kézfelismerés ellenőrzéséhez, tükrözés kapcsoló
+- A képernyő nem alszik el használat közben
+
+## Technika
+
+- [Three.js](https://threejs.org/) 0.160 a 3D-hez, saját fresnel shaderrel
+- [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) a kézkövetéshez
+- Minden a böngészőben fut, a kamera képe nem hagyja el a telefont
+
+A kamera csak https alatt működik (GitHub Pages, Netlify), helyben megnyitott fájlból nem.
