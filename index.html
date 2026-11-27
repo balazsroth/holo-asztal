@@ -103,6 +103,46 @@ body.sheet-open #bar{display:none}
 #phyGraph{display:block;width:100%;height:70px;margin:8px 0 4px;border-radius:8px;background:color-mix(in srgb,var(--c) 6%,transparent)}
 #molIn{width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;padding:0 12px;min-height:44px;user-select:text;-webkit-user-select:text}
 #molIn:focus{outline:2px solid var(--c);outline-offset:1px}
+/* csúszkák */
+.prm2{margin:6px 0 12px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;margin-bottom:2px}
+.ph output{font:700 18px system-ui,-apple-system,sans-serif;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}
+.ph output small{font-size:12px;opacity:.75;font-weight:600}
+.pr{display:flex;align-items:center;gap:10px}
+.st{width:38px;min-height:38px;padding:0;font-size:20px;flex:none;line-height:1}
+.pr input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:38px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
+.pr input[type=range]:focus{outline:none}
+.pr input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c) var(--p),rgba(255,255,255,.13) var(--p))}
+.pr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,#03121c 4px);border:3px solid var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 16%,transparent),0 0 18px var(--c);transition:transform .12s}
+.pr input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.pr input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px #fff,0 0 18px var(--c)}
+.pr input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,255,255,.13)}
+.pr input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c))}
+.pr input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,#03121c 4px);border:3px solid var(--c);box-shadow:0 0 18px var(--c)}
+.pre{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pre button{min-height:34px;padding:0 10px;font-size:13px}
+.pre button small{opacity:.65;font-weight:500}
+.pre button.on{background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c)}
+.pickb{min-height:40px;padding:0 12px;font-size:13px}
+/* teljes képernyős választó */
+#phyPicker{position:fixed;inset:0;z-index:6;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 14%,#02060b),#02060b 60%);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);touch-action:pan-y}
+#phyPicker[hidden]{display:none}
+body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
+.pk-h,.pk-s,#pkSearch,#pkList{max-width:980px;margin-left:auto;margin-right:auto}
+.pk-h{display:flex;justify-content:space-between;align-items:center}
+.pk-h b{font-size:clamp(28px,8vw,44px);line-height:1.05;color:var(--c);text-shadow:0 0 18px var(--c)}
+.pk-s{opacity:.75;margin-top:6px;margin-bottom:12px}
+#pkSearch{display:block;width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;padding:0 14px;min-height:46px;user-select:text;-webkit-user-select:text}
+#pkSearch:focus{outline:2px solid var(--c);outline-offset:1px}
+#pkList h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:#e8fdff}
+.pk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:10px}
+.pk-c{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;padding:14px;border-radius:18px;min-height:150px;height:auto;background:color-mix(in srgb,var(--c) 6%,rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--c) 22%,transparent);color:#e8fdff;transition:transform .15s,border-color .15s}
+.pk-c:active{transform:scale(.97)}
+.pk-c svg{width:46px;height:46px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--c));margin-bottom:6px}
+.pk-c b{font-size:15px;line-height:1.2}
+.pk-c small{font-size:12.5px;opacity:.7;line-height:1.35;font-weight:400}
+.pk-c.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+@media(prefers-reduced-motion:reduce){.pk-c{transition:none}}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0a3540,#02060b 70%);z-index:5;overflow:auto;touch-action:auto}
 #start .box{max-width:420px}
 #start h1{font-size:44px;line-height:1.05;color:var(--c);text-shadow:0 0 20px var(--c);margin-bottom:12px;text-align:center}
@@ -135,13 +175,18 @@ body.sheet-open #bar{display:none}
   <p class="hint">Koppints egy atomra: az új atom ahhoz kötődik. Az Összeköt a két utoljára kijelölt atomot köti össze.</p>
 </div>
 <div id="phyPanel" class="sheet" hidden>
-  <div class="sh"><b>Fizika labor</b><span><button class="x mini-t" aria-label="Összecsukás">▾</button><button class="x" data-close="phyPanel" aria-label="Bezárás">×</button></span></div>
+  <div class="sh"><b id="phyTitle">Fizika labor</b><span><button id="phyPick" class="pickb">Választó</button><button class="x mini-t" aria-label="Összecsukás">▾</button><button class="x" data-close="phyPanel" aria-label="Bezárás">×</button></span></div>
   <div class="read"></div>
-  <div id="phyCats" class="seg"></div>
-  <div id="phySims" class="chips scroll keep"></div>
   <div id="phyParams"></div>
   <canvas id="phyGraph" height="70"></canvas>
   <div class="row"><button id="phyRun">Szünet</button><button id="phyReset">Újra</button></div>
+</div>
+<div id="phyPicker" hidden>
+  <div class="pk-h"><b>Fizika labor</b><button class="x" id="pkClose" aria-label="Bezárás">×</button></div>
+  <p class="pk-s">Válassz egy kísérletet. Mindegyikben állíthatod az értékeket, és élőben látod a mérési adatokat.</p>
+  <input id="pkSearch" type="search" placeholder="Keresés: pl. hajítás, erő, hullám" autocomplete="off" aria-label="Keresés a kísérletek között">
+  <div id="pkList"></div>
+</div>
 </div>
 <div id="remPanel" hidden>
   <div class="ttl">Diák távirányító</div>
@@ -943,30 +988,127 @@ $('molPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p
 /* ---------- fizika labor ---------- */
 const GV=[9.81,1.62,3.71,24.79],G_PARAM={k:'g',l:'Hely',type:'choice',opts:['Föld','Hold','Mars','Jupiter'],val:0};
 let simDt=0;
-const SIMS=[
-{n:'Ferde hajítás',cat:'Mozgás',f:'R = v₀²·sin 2α / g',params:[{k:'v0',l:'Kezdősebesség',min:2,max:30,step:.5,val:15,u:'m/s'},{k:'a',l:'Szög',min:0,max:90,step:1,val:45,u:'°'},G_PARAM],
+const ICON={
+  ferde:'<path d="M6 40 Q24 -6 42 40"/><path d="M4 40h40"/><circle cx="15" cy="23" r="3"/>',
+  vizsz:'<path d="M6 40V10h8"/><path d="M14 10 Q34 12 40 40"/><path d="M4 40h40"/><circle cx="27" cy="17" r="3"/>',
+  fugg:'<path d="M24 42V8"/><path d="M18 14l6-6 6 6"/><circle cx="24" cy="26" r="3.5"/><path d="M8 42h32"/>',
+  ero:'<rect x="22" y="22" width="14" height="14" rx="2"/><path d="M4 29h14"/><path d="M13 24l5 5-5 5"/><path d="M4 40h40"/>',
+  inga:'<path d="M14 8h20"/><path d="M24 8l8 24"/><circle cx="32" cy="35" r="4"/><path d="M12 30q12 10 24 0" opacity=".5"/>',
+  lejto:'<path d="M6 40h36L6 14z"/><path d="M14 18l8 6-4 6-8-6z"/>',
+  bolygo:'<ellipse cx="24" cy="24" rx="19" ry="11"/><circle cx="19" cy="24" r="4.5"/><circle cx="43" cy="24" r="2.5"/>',
+  halado:'<path d="M4 24c5-12 9-12 14 0s9 12 14 0 9-12 12-6"/><path d="M34 34l6 0-2-2m2 2-2 2"/>',
+  allo:'<path d="M6 24q9-16 18 0t18 0"/><path d="M6 24q9 16 18 0t18 0" opacity=".45"/><circle cx="6" cy="24" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="42" cy="24" r="2"/>',
+  interf:'<circle cx="17" cy="24" r="5"/><circle cx="17" cy="24" r="11" opacity=".6"/><circle cx="31" cy="24" r="5"/><circle cx="31" cy="24" r="11" opacity=".6"/>',
+  tolt:'<circle cx="11" cy="24" r="5"/><circle cx="37" cy="24" r="5"/><path d="M16 24h16"/><path d="M14 19q10-11 20 0"/><path d="M14 29q10 11 20 0"/>',
+  vezeto:'<path d="M24 4v40"/><path d="M21 10l3-5 3 5"/><ellipse cx="24" cy="26" rx="11" ry="4"/><ellipse cx="24" cy="26" rx="18" ry="7" opacity=".6"/>',
+  magnes:'<rect x="8" y="20" width="32" height="8" rx="1"/><path d="M24 20v8"/><path d="M10 20q14-18 28 0"/><path d="M10 28q14 18 28 0"/>'
+};
+const G2={k:'g',l:'Gravitáció',min:.5,max:30,step:.01,val:9.81,u:'m/s²',presets:[['Föld',9.81],['Hold',1.62],['Mars',3.71],['Jupiter',24.79]]};
+const FT=.1; // a dobás ideje: ennyi ideig hat a dobóerő (s)
+const THROWS=[
+{n:'Ferde hajítás',cat:'Hajítás',d:'Szög, dobóerő és gravitáció: milyen messzire repül?',ic:ICON.ferde,f:'v₀ = F·Δt / m (Δt = 0,1 s) · R = v₀²·sin 2α / g',
+params:[{k:'a',l:'Szög',min:0,max:90,step:1,val:45,u:'°'},{k:'F',l:'Dobóerő',min:5,max:500,step:1,val:100,u:'N'},{k:'m',l:'Tömeg',min:.1,max:5,step:.05,val:.5,u:'kg'},G2],
 make(P){
-  const g=new THREE.Group(),ground=dynLine(2,C1,.5),pred=dynLine(121,C1,.22),trail=dynLine(500,C2,.95),ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.08,2),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2);
-  g.add(ground.o,pred.o,trail.o,ball,av,ax,ay);
-  const x0=-1.4,y0=-1.1;let s,t,vx,vy,T,R,H,gv,wait;
-  function reset(){gv=GV[P.g];const al=P.a*Math.PI/180;vx=P.v0*Math.cos(al);vy=P.v0*Math.sin(al);T=Math.max(2*vy/gv,1e-4);R=vx*T;H=vy*vy/(2*gv);s=2.8/Math.max(R,H*1.4,.5);t=0;wait=0;trail.clear();
-    const pts=[];for(let i=0;i<=120;i++){const tt=T*i/120;pts.push({x:x0+vx*tt*s,y:y0+(vy*tt-gv*tt*tt/2)*s})}pred.set(pts);ground.set([{x:x0-.15,y:y0},{x:x0+Math.max(R*s,.6)+.15,y:y0}])}
+  const g=new THREE.Group(),ground=dynLine(2,C1,.5),pred=dynLine(121,C1,.22),trail=dynLine(500,C2,.95),arc=dynLine(41,C3,.8);
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.08,2),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2),fA=arrow(0xffffff);
+  g.add(ground.o,pred.o,trail.o,arc.o,ball,av,ax,ay,fA);
+  const x0=-1.4,y0=-1.1;let s,t,vx,vy,T,R,H,gv,wait,v0,ts,al,angL=null,fL=null;
+  function reset(){
+    gv=P.g;v0=P.F*FT/P.m;al=P.a*Math.PI/180;vx=v0*Math.cos(al);vy=v0*Math.sin(al);T=Math.max(2*vy/gv,1e-4);R=vx*T;H=vy*vy/(2*gv);
+    s=2.8/Math.max(R,H*1.4,.5);ts=Math.max(1,T/4);t=0;wait=0;trail.clear();
+    const pts=[];for(let i=0;i<=120;i++){const tt=T*i/120;pts.push({x:x0+vx*tt*s,y:y0+(vy*tt-gv*tt*tt/2)*s})}pred.set(pts);
+    ground.set([{x:x0-.15,y:y0},{x:x0+Math.max(R*s,.6)+.15,y:y0}]);
+    const ap=[];for(let i=0;i<=40;i++){const q=al*i/40;ap.push({x:x0+Math.cos(q)*.42,y:y0+Math.sin(q)*.42})}arc.set(ap);
+    if(angL)g.remove(angL);angL=label(P.a+'°',TH.c3,.2);angL.position.set(x0+Math.cos(al/2)*.66+.05,y0+Math.sin(al/2)*.66,0);g.add(angL);
+    if(fL)g.remove(fL);fL=label('F','#ffffff',.18);g.add(fL);
+  }
   reset();
   const yAt=()=>Math.max(0,vy*t-gv*t*t/2);
   g.userData.reset=reset;
-  g.userData.tick=()=>{if(t>=T){wait+=simDt;if(wait>1.2)reset()}else t=Math.min(T,t+simDt);
+  g.userData.tick=()=>{
+    if(t>=T){wait+=simDt;if(wait>1.2)reset()}else t=Math.min(T,t+simDt*ts);
     ball.position.set(x0+vx*t*s,y0+yAt()*s,0);if(t<T&&simDt>0)trail.push(ball.position);
-    const k=.035,vyt=vy-gv*t;av.userData.set(ball.position,new THREE.Vector3(vx*k,vyt*k,0));ax.userData.set(ball.position,new THREE.Vector3(vx*k,0,0));ay.userData.set(ball.position,new THREE.Vector3(0,vyt*k,0))};
-  g.userData.read=()=>[['Idő',fm(t,2)+' s'],['Magasság',fm(yAt(),2)+' m'],['Sebesség',fm(Math.hypot(vx,vy-gv*t),2)+' m/s'],['Távolság (R)',fm(R,2)+' m'],['Max. magasság',fm(H,2)+' m'],['Repülési idő',fm(T,2)+' s']];
+    const k=.9/Math.max(v0,12),vyt=vy-gv*t;
+    av.userData.set(ball.position,new THREE.Vector3(vx*k,vyt*k,0));ax.userData.set(ball.position,new THREE.Vector3(vx*k,0,0));ay.userData.set(ball.position,new THREE.Vector3(0,vyt*k,0));
+    const showF=t<Math.min(T*.18,.6*ts),fl=.35+.75*P.F/500,dir=new THREE.Vector3(Math.cos(al),Math.sin(al),0);
+    const o=new THREE.Vector3(x0,y0,0);fA.userData.set(o,dir.clone().multiplyScalar(showF?fl:0));fL.visible=showF;fL.position.copy(o).addScaledVector(dir,fl+.14);
+  };
+  g.userData.read=()=>[['Kezdősebesség v₀',fm(v0,2)+' m/s'],['Idő',fm(t,2)+' s'],['Magasság',fm(yAt(),2)+' m'],['Távolság',fm(vx*t,2)+' m'],['Max. magasság',fm(H,2)+' m'],['Hajítási távolság',fm(R,2)+' m'],['Repülési idő',fm(T,2)+' s'],['Lejátszás',ts>1?'gyorsítva ×'+fm(ts,1):'valós idő']];
   g.userData.graph={l:'Magasság (m)',v:yAt};
   return g}},
-{n:'Inga',cat:'Mozgás',f:'T₀ = 2π·√(L/g), kis kitérésre',params:[{k:'L',l:'Hossz',min:.2,max:3,step:.05,val:1,u:'m'},{k:'th',l:'Kitérés',min:2,max:80,step:1,val:20,u:'°'},G_PARAM],
+{n:'Vízszintes hajítás',cat:'Hajítás',d:'Leesés egy toronyból vízszintes kezdősebességgel',ic:ICON.vizsz,f:'t = √(2h / g) · x = v₀·t',
+params:[{k:'h',l:'Magasság',min:1,max:100,step:1,val:20,u:'m'},{k:'F',l:'Dobóerő',min:0,max:500,step:1,val:50,u:'N'},{k:'m',l:'Tömeg',min:.1,max:5,step:.05,val:.5,u:'kg'},G2],
+make(P){
+  const g=new THREE.Group(),ground=dynLine(2,C1,.5),tower=dynLine(3,C1,.7),pred=dynLine(121,C1,.22),trail=dynLine(500,C2,.95);
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.08,2),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2);g.add(ground.o,tower.o,pred.o,trail.o,ball,av,ax,ay);
+  const x0=-1.3,y0=-1.1;let s,t,v0,T,X,gv,wait,ts,hL=null;
+  function reset(){gv=P.g;v0=P.F*FT/P.m;T=Math.sqrt(2*P.h/gv);X=v0*T;s=Math.min(2.25/P.h,2.6/Math.max(X,.3));ts=Math.max(1,T/3.5);t=0;wait=0;trail.clear();
+    const top=y0+P.h*s;tower.set([{x:x0-.25,y:y0},{x:x0-.25,y:top},{x:x0,y:top}]);ground.set([{x:x0-.4,y:y0},{x:x0+Math.max(X*s,.5)+.2,y:y0}]);
+    const pts=[];for(let i=0;i<=120;i++){const tt=T*i/120;pts.push({x:x0+v0*tt*s,y:top-gv*tt*tt/2*s})}pred.set(pts);
+    if(hL)g.remove(hL);hL=label('h = '+P.h+' m',TH.c1,.17);hL.position.set(x0-.25-.36,(y0+top)/2,0);g.add(hL)}
+  reset();
+  const yAt=()=>Math.max(0,P.h-gv*t*t/2);
+  g.userData.reset=reset;
+  g.userData.tick=()=>{if(t>=T){wait+=simDt;if(wait>1.2)reset()}else t=Math.min(T,t+simDt*ts);
+    ball.position.set(x0+v0*t*s,y0+yAt()*s,0);if(t<T&&simDt>0)trail.push(ball.position);
+    const k=.9/Math.max(Math.hypot(v0,gv*T),10),vyt=-gv*t;av.userData.set(ball.position,new THREE.Vector3(v0*k,vyt*k,0));ax.userData.set(ball.position,new THREE.Vector3(v0*k,0,0));ay.userData.set(ball.position,new THREE.Vector3(0,vyt*k,0))};
+  g.userData.read=()=>{const vi=Math.hypot(v0,gv*T);return[['Kezdősebesség v₀',fm(v0,2)+' m/s'],['Idő',fm(t,2)+' s'],['Magasság',fm(yAt(),2)+' m'],['Esési idő',fm(T,2)+' s'],['Távolság',fm(X,2)+' m'],['Becsapódási seb.',fm(vi,2)+' m/s'],['Becsapódási szög',fm(Math.atan2(gv*T,v0)*180/Math.PI,1)+'°'],['Lejátszás',ts>1?'gyorsítva ×'+fm(ts,1):'valós idő']]};
+  g.userData.graph={l:'Magasság (m)',v:yAt};
+  return g}},
+{n:'Függőleges hajítás',cat:'Hajítás',d:'Feldobás egyenesen felfelé: meddig emelkedik?',ic:ICON.fugg,f:'H = v₀² / 2g · T = 2·v₀ / g',
+params:[{k:'F',l:'Dobóerő',min:5,max:500,step:1,val:60,u:'N'},{k:'m',l:'Tömeg',min:.1,max:5,step:.05,val:.5,u:'kg'},G2],
+make(P){
+  const g=new THREE.Group(),ground=dynLine(2,C1,.5),axis=dynLine(2,C1,.35),hl=dynLine(2,C3,.6),yt=dynLine(300,C2,.55),ticks=new THREE.Group();
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.09,2),fres(C3,true)),va=arrow(C2);g.add(ground.o,axis.o,hl.o,yt.o,ticks,ball,va);
+  const y0=-1.1,bx=-.9;let s,t,v0,T,H,gv,wait,ts,HL=null;
+  function reset(){gv=P.g;v0=P.F*FT/P.m;H=v0*v0/(2*gv);T=2*v0/gv;s=2.2/Math.max(H,.5);ts=Math.max(1,T/4);t=0;wait=0;yt.clear();
+    ground.set([{x:-1.6,y:y0},{x:1.6,y:y0}]);axis.set([{x:-1.35,y:y0},{x:-1.35,y:y0+H*s}]);hl.set([{x:-1.35,y:y0+H*s},{x:1.4,y:y0+H*s}]);
+    clearGroup(ticks);const st=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(v=>H/v<=6)||10000;const tp=[];for(let v=st;v<=H;v+=st)tp.push(new THREE.Vector3(-1.42,y0+v*s,0),new THREE.Vector3(-1.28,y0+v*s,0));
+    if(tp.length)ticks.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tp),lm(C1,.5)));
+    if(HL)g.remove(HL);HL=label('H = '+fm(H,1)+' m',TH.c3,.17);HL.position.set(.9,y0+H*s+.14,0);g.add(HL)}
+  reset();
+  const yAt=()=>Math.max(0,v0*t-gv*t*t/2);
+  g.userData.reset=reset;
+  g.userData.tick=()=>{if(t>=T){wait+=simDt;if(wait>1.2)reset()}else t=Math.min(T,t+simDt*ts);
+    ball.position.set(bx,y0+yAt()*s,0);if(t<T&&simDt>0)yt.push({x:-.55+1.95*t/T,y:y0+yAt()*s});
+    va.userData.set(ball.position,new THREE.Vector3(0,(v0-gv*t)*.9/Math.max(v0,8),0))};
+  g.userData.read=()=>{const v=v0-gv*Math.min(t,T);return[['Kezdősebesség v₀',fm(v0,2)+' m/s'],['Idő',fm(t,2)+' s'],['Magasság',fm(yAt(),2)+' m'],['Sebesség',fm(Math.abs(v),2)+' m/s '+(v>0.005?'↑':v<-0.005?'↓':'')],['Max. magasság H',fm(H,2)+' m'],['Emelkedési idő',fm(v0/gv,2)+' s'],['Teljes idő',fm(T,2)+' s'],['Lejátszás',ts>1?'gyorsítva ×'+fm(ts,1):'valós idő']]};
+  g.userData.graph={l:'Magasság (m)',v:yAt};
+  return g}},
+{n:'Erő és gyorsulás',cat:'Mozgás',d:'Newton II. törvénye súrlódással: F = m·a',ic:ICON.ero,f:'a = (F − μ·m·g) / m',
+params:[{k:'F',l:'Húzóerő',min:0,max:100,step:1,val:30,u:'N'},{k:'m',l:'Tömeg',min:1,max:20,step:.5,val:5,u:'kg'},{k:'mu',l:'Súrlódás μ',min:0,max:.6,step:.01,val:.2,u:''},G2],
+make(P){
+  const g=new THREE.Group(),ground=dynLine(2,C1,.6),marks=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.3),fres(C3,true));
+  const aF=arrow(C2),aS=arrow(0xffffff),aG=arrow(C1),aN=arrow(C1),lF=label('F',TH.c2,.18),lS=label('S',TH.c3,.18),lG=label('G',TH.c1,.18),lN=label('N',TH.c1,.18);
+  g.add(ground.o,marks,box,aF,aS,aG,aN,lF,lS,lG,lN);
+  const yG=-.5,Lm=10,sx=3/Lm,x0=-1.5;ground.set([{x:-1.7,y:yG},{x:1.7,y:yG}]);
+  {const tp=[];for(let i=0;i<=Lm;i++)tp.push(new THREE.Vector3(x0+i*sx,yG,0),new THREE.Vector3(x0+i*sx,yG-(i%5?.06:.12),0));marks.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tp),lm(C1,.45)))}
+  let t,v,x,acc,moving,wait,Fs;
+  function reset(){const Smax=P.mu*P.m*P.g;moving=P.F>Smax+1e-9;acc=moving?(P.F-Smax)/P.m:0;Fs=moving?Smax:P.F;t=0;v=0;x=0;wait=0}
+  reset();
+  g.userData.reset=reset;
+  g.userData.tick=()=>{if(moving){if(x<Lm){t=Math.min(t+simDt,Math.sqrt(2*Lm/acc));v=acc*t;x=Math.min(Lm,acc*t*t/2)}else{wait+=simDt;if(wait>1)reset()}}
+    const c=new THREE.Vector3(x0+.21+x*sx*.86,yG+.16,0);box.position.copy(c);
+    const W=P.m*P.g,k=.9/Math.max(P.F,W,10);
+    aF.userData.set(c.clone().add(new THREE.Vector3(.21,0,0)),new THREE.Vector3(P.F*k,0,0));lF.position.copy(c).add(new THREE.Vector3(.21+P.F*k+.12,0,0));lF.visible=P.F*k>.03;
+    aS.userData.set(c.clone().add(new THREE.Vector3(-.21,-.1,0)),new THREE.Vector3(-Fs*k,0,0));lS.position.copy(c).add(new THREE.Vector3(-.21-Fs*k-.12,-.1,0));lS.visible=Fs*k>.03;
+    aG.userData.set(c,new THREE.Vector3(0,-W*k,0));lG.position.copy(c).add(new THREE.Vector3(.12,-W*k,0));
+    aN.userData.set(c.clone().add(new THREE.Vector3(0,.16,0)),new THREE.Vector3(0,W*k,0));lN.position.copy(c).add(new THREE.Vector3(.12,.16+W*k,0))};
+  g.userData.read=()=>moving?[['Gyorsulás',fm(acc,2)+' m/s²'],['Sebesség',fm(v,2)+' m/s'],['Megtett út',fm(x,2)+' m'],['Idő',fm(t,2)+' s'],['Súrlódási erő',fm(Fs,1)+' N'],['Eredő erő',fm(P.F-Fs,1)+' N']]
+    :[['Állapot','nem mozdul meg'],['Ok','F ≤ μ·m·g = '+fm(P.mu*P.m*P.g,1)+' N'],['Tapadási súrlódás',fm(Fs,1)+' N'],['Eredő erő','0 N']];
+  g.userData.graph={l:'Sebesség (m/s)',v:()=>v};
+  return g}}
+];
+
+const SIMS=[...THROWS,
+
+{n:'Inga',cat:'Mozgás',d:'Lengésidő pontos számolással, nagy kitérésre is',ic:ICON.inga,f:'T₀ = 2π·√(L/g), kis kitérésre',params:[{k:'L',l:'Hossz',min:.2,max:3,step:.05,val:1,u:'m'},{k:'th',l:'Kitérés',min:2,max:80,step:1,val:20,u:'°'},G2],
 make(P){
   const g=new THREE.Group(),piv=new THREE.Vector3(0,1.35,0),rod=dynLine(2,C1,.9),trail=dynLine(160,C2,.6),arc=dynLine(64,C1,.2),ceil=dynLine(2,C1,.5);
   const bob=new THREE.Mesh(new THREE.IcosahedronGeometry(.12,2),fres(C3,true)),pv=new THREE.Mesh(new THREE.IcosahedronGeometry(.04,1),fres(C1,true));pv.position.copy(piv);
   ceil.set([{x:-.5,y:1.35},{x:.5,y:1.35}]);g.add(rod.o,trail.o,arc.o,ceil.o,bob,pv);
   let th,w,t,D,gv,lastTurn,Tm;
-  function reset(){gv=GV[P.g];th=P.th*Math.PI/180;w=0;t=0;D=Math.max(.45,2.4*P.L/3);lastTurn=null;Tm=null;trail.clear();
+  function reset(){gv=P.g;th=P.th*Math.PI/180;w=0;t=0;D=Math.max(.45,2.4*P.L/3);lastTurn=null;Tm=null;trail.clear();
     const a0=th,pts=[];for(let i=0;i<64;i++){const a=-a0+2*a0*i/63;pts.push({x:D*Math.sin(a),y:piv.y-D*Math.cos(a)})}arc.set(pts)}
   reset();
   const acc=a=>-(gv/P.L)*Math.sin(a);
@@ -979,12 +1121,12 @@ make(P){
   g.userData.read=()=>{const T0=2*Math.PI*Math.sqrt(P.L/gv);return[['Kitérés',fm(th*180/Math.PI,1)+'°'],['Sebesség',fm(Math.abs(w)*P.L,2)+' m/s'],['Periódus (képlet)',fm(T0,3)+' s'],['Periódus (mért)',Tm?fm(Tm,3)+' s':'mérés...'],['Eltérés',Tm?fm((Tm/T0-1)*100,1)+' %':'']]};
   g.userData.graph={l:'Kitérés (°)',v:()=>th*180/Math.PI};
   return g}},
-{n:'Lejtő',cat:'Mozgás',f:'a = g·(sin α − μ·cos α), m = 1 kg, 2 m',params:[{k:'a',l:'Hajlásszög',min:5,max:60,step:1,val:30,u:'°'},{k:'mu',l:'Súrlódás μ',min:0,max:.8,step:.01,val:.2,u:''},G_PARAM],
+{n:'Lejtő',cat:'Mozgás',d:'Csúszás súrlódással, erőnyilakkal',ic:ICON.lejto,f:'a = g·(sin α − μ·cos α), m = 1 kg, 2 m',params:[{k:'a',l:'Hajlásszög',min:5,max:60,step:1,val:30,u:'°'},{k:'mu',l:'Súrlódás μ',min:0,max:.8,step:.01,val:.2,u:''},G2],
 make(P){
   const g=new THREE.Group(),tri=dynLine(4,C1,.8),box=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.24),fres(C3,true)),aG=arrow(C1),aN=arrow(C2),aS=arrow(0xffffff);
   const lG=label('G',TH.c1,.18),lN=label('N',TH.c2,.18),lS=label('S',TH.c3,.18);g.add(tri.o,box,aG,aN,aS,lG,lN,lS);
   const Lm=2,s=1.3;let al,acc,moving,t,v,x,wait,gv,P0,d,n;
-  function reset(){gv=GV[P.g];al=P.a*Math.PI/180;acc=gv*(Math.sin(al)-P.mu*Math.cos(al));moving=acc>1e-6;t=0;v=0;x=0;wait=0;
+  function reset(){gv=P.g;al=P.a*Math.PI/180;acc=gv*(Math.sin(al)-P.mu*Math.cos(al));moving=acc>1e-6;t=0;v=0;x=0;wait=0;
     d=new THREE.Vector3(Math.cos(al),-Math.sin(al),0);n=new THREE.Vector3(Math.sin(al),Math.cos(al),0);
     const H=Lm*s*Math.sin(al),W=Lm*s*Math.cos(al);P0=new THREE.Vector3(-W/2,-1.1+H,0);const B=P0.clone().addScaledVector(d,Lm*s),C=new THREE.Vector3(P0.x,-1.1,0);tri.set([P0,B,C,P0]);box.rotation.z=-al}
   reset();
@@ -999,7 +1141,7 @@ make(P){
     :[['Állapot','nem csúszik meg'],['Ok','tg α = '+fm(Math.tan(al),2)+' ≤ μ = '+fm(P.mu,2)],['Tapadási súrlódás',fm(gv*Math.sin(al),2)+' N']];
   g.userData.graph={l:'Sebesség (m/s)',v:()=>v};
   return g}},
-{n:'Bolygópálya',cat:'Gravitáció',f:'T² = a³ / M (év, CSE, Nap-tömeg)',params:[{k:'r',l:'Távolság',min:.4,max:2,step:.05,val:1,u:'CSE'},{k:'vf',l:'Sebesség',min:.3,max:1.6,step:.01,val:1,u:'× kör'},{k:'M',l:'Csillag',min:.5,max:2,step:.1,val:1,u:'Nap'}],
+{n:'Bolygópálya',cat:'Gravitáció',d:'Kepler-törvények, keringési idő, szökési sebesség',ic:ICON.bolygo,f:'T² = a³ / M (év, CSE, Nap-tömeg)',params:[{k:'r',l:'Távolság',min:.4,max:2,step:.05,val:1,u:'CSE'},{k:'vf',l:'Sebesség',min:.3,max:1.6,step:.01,val:1,u:'× kör'},{k:'M',l:'Csillag',min:.5,max:2,step:.1,val:1,u:'Nap'}],
 make(P){
   const g=new THREE.Group();g.rotation.x=.95;
   const star=new THREE.Mesh(new THREE.IcosahedronGeometry(.15,3),fres(C2,true)),halo=holo(new THREE.IcosahedronGeometry(.24,2),C2,{edges:false}),pl=new THREE.Mesh(new THREE.IcosahedronGeometry(.06,2),fres(C3,true));
@@ -1029,7 +1171,7 @@ make(P){
     return[['Távolság',fm(r,2)+' CSE'],['Sebesség',fm(v*4.74,1)+' km/s'],['Pálya',kind+(bound?', e = '+fm(e,2):'')],['Keringési idő',bound?fm(T,2)+' év (Kepler)':'nincs'],['Mért keringési idő',Tm?fm(Tm,2)+' év':bound?'mérés...':''],['Szökési sebesség itt',fm(Math.sqrt(2*GM/r)*4.74,1)+' km/s']]};
   g.userData.graph={l:'Távolság (CSE)',v:()=>Math.hypot(x,y)};
   return g}},
-{n:'Haladó hullám',cat:'Hullám',f:'λ = v / f · T = 1 / f',params:[{k:'A',l:'Amplitúdó',min:.05,max:.5,step:.01,val:.25,u:'m'},{k:'f',l:'Frekvencia',min:.2,max:3,step:.05,val:1,u:'Hz'},{k:'v',l:'Terjedési seb.',min:.5,max:4,step:.1,val:1.5,u:'m/s'}],
+{n:'Haladó hullám',cat:'Hullám',d:'Hullámhossz, frekvencia, terjedési sebesség',ic:ICON.halado,f:'λ = v / f · T = 1 / f',params:[{k:'A',l:'Amplitúdó',min:.05,max:.5,step:.01,val:.25,u:'m'},{k:'f',l:'Frekvencia',min:.2,max:3,step:.05,val:1,u:'Hz'},{k:'v',l:'Terjedési seb.',min:.5,max:4,step:.1,val:1.5,u:'m/s'}],
 make(P){
   const g=new THREE.Group(),N=241,line=dynLine(N,C1,.95),axis=dynLine(2,C1,.22),br=dynLine(8,C3,.9);axis.set([{x:-1.6,y:0},{x:1.6,y:0}]);
   const mark=new THREE.Mesh(new THREE.IcosahedronGeometry(.07,2),fres(C2,true)),beads=[];g.add(line.o,axis.o,br.o,mark);
@@ -1044,7 +1186,7 @@ make(P){
   g.userData.read=()=>{const lam=P.v/P.f;return[['Hullámhossz λ',fm(lam,2)+' m'],['Periódusidő T',fm(1/P.f,2)+' s'],['Körfrekvencia ω',fm(2*Math.PI*P.f,2)+' rad/s'],['Hullámszám k',fm(2*Math.PI/lam,2)+' rad/m'],['Részecske max. seb.',fm(P.A*2*Math.PI*P.f,2)+' m/s']]};
   g.userData.graph={l:'Kitérés 1 m-nél (m)',v:()=>yAt(1)};
   return g}},
-{n:'Állóhullám',cat:'Hullám',f:'fₙ = n·v / 2L, L = 2 m (lassítva)',params:[{k:'n',l:'Felhang (n)',min:1,max:6,step:1,val:2,u:''},{k:'v',l:'Hullámseb.',min:5,max:60,step:1,val:20,u:'m/s'},{k:'A',l:'Amplitúdó',min:.1,max:.4,step:.01,val:.25,u:''}],
+{n:'Állóhullám',cat:'Hullám',d:'Felhangok egy kifeszített húron',ic:ICON.allo,f:'fₙ = n·v / 2L, L = 2 m (lassítva)',params:[{k:'n',l:'Felhang (n)',min:1,max:6,step:1,val:2,u:''},{k:'v',l:'Hullámseb.',min:5,max:60,step:1,val:20,u:'m/s'},{k:'A',l:'Amplitúdó',min:.1,max:.4,step:.01,val:.25,u:''}],
 make(P){
   const g=new THREE.Group(),N=201,line=dynLine(N,C1,.95),e1=dynLine(N,C1,.18),e2=dynLine(N,C1,.18),nodes=new THREE.Group(),Lm=2,s=1.6,X0=-1.6;g.add(line.o,e1.o,e2.o,nodes);
   const pts=[],p1=[],p2=[];for(let i=0;i<N;i++){pts.push(new THREE.Vector3());p1.push(new THREE.Vector3());p2.push(new THREE.Vector3())}let t=0;
@@ -1055,7 +1197,7 @@ make(P){
   g.userData.tick=()=>{t+=simDt;const c=Math.cos(2*Math.PI*.7*t);for(let i=0;i<N;i++){const xm=i/(N-1)*Lm;pts[i].set(X0+xm*s,P.A*Math.sin(P.n*Math.PI*xm/Lm)*c,0)}line.set(pts)};
   g.userData.read=()=>[['Frekvencia fₙ',fm(P.n*P.v/(2*Lm),1)+' Hz'],['Hullámhossz λₙ',fm(2*Lm/P.n,2)+' m'],['Alapfrekvencia f₁',fm(P.v/(2*Lm),1)+' Hz'],['Csomópontok',String(P.n+1)],['Duzzadóhelyek',String(P.n)]];
   return g}},
-{n:'Interferencia',cat:'Hullám',f:'erősítés: Δs = k·λ, kioltás: Δs = (k + ½)·λ',params:[{k:'lam',l:'Hullámhossz',min:.2,max:1,step:.01,val:.45,u:'m'},{k:'d',l:'Források távolsága',min:.2,max:1.6,step:.05,val:.9,u:'m'}],
+{n:'Interferencia',cat:'Hullám',d:'Két hullámforrás: erősítés és kioltás',ic:ICON.interf,f:'erősítés: Δs = k·λ, kioltás: Δs = (k + ½)·λ',params:[{k:'lam',l:'Hullámhossz',min:.2,max:1,step:.01,val:.45,u:'m'},{k:'d',l:'Források távolsága',min:.2,max:1.6,step:.05,val:.9,u:'m'}],
 make(P){
   const g=new THREE.Group();g.rotation.x=.6;g.scale.setScalar(.82);
   const NX=72,pos=new Float32Array(NX*NX*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -1066,7 +1208,7 @@ make(P){
     geo.attributes.position.needsUpdate=true};
   g.userData.read=()=>[['Hullámhossz λ',fm(P.lam,2)+' m'],['Források távolsága d',fm(P.d,2)+' m'],['d / λ',fm(P.d/P.lam,2)],['Erősítési irányok',String(2*Math.floor(P.d/P.lam+1e-9)+1)]];
   return g}},
-{n:'Ponttöltések',cat:'Elektromosság',f:'F = k·|q₁·q₂| / r², k = 8,99·10⁹ N·m²/C²',params:[{k:'q1',l:'q₁',min:-5,max:5,step:1,val:3,u:'μC'},{k:'q2',l:'q₂',min:-5,max:5,step:1,val:-3,u:'μC'},{k:'d',l:'Távolság',min:2,max:20,step:1,val:10,u:'cm'}],
+{n:'Ponttöltések',cat:'Elektromosság',d:'Erővonalak és Coulomb-erő',ic:ICON.tolt,f:'F = k·|q₁·q₂| / r², k = 8,99·10⁹ N·m²/C²',params:[{k:'q1',l:'q₁',min:-5,max:5,step:1,val:3,u:'μC'},{k:'q2',l:'q₂',min:-5,max:5,step:1,val:-3,u:'μC'},{k:'d',l:'Távolság',min:2,max:20,step:1,val:10,u:'cm'}],
 make(P){
   const g=new THREE.Group(),lines=new THREE.Group(),bodies=new THREE.Group();g.add(lines,bodies);
   function reset(){clearGroup(lines);clearGroup(bodies);const ch=[{x:-.8,q:P.q1},{x:.8,q:P.q2}];
@@ -1077,7 +1219,7 @@ make(P){
   g.userData.read=()=>{const k=8.99e9,r=P.d/100,q1=P.q1*1e-6,q2=P.q2*1e-6,F=k*Math.abs(q1*q2)/(r*r),Em=k*Math.abs(q1-q2)/((r/2)*(r/2));
     return[['Coulomb-erő',sci(F,2)+' N'],['Jelleg',!q1||!q2?'nincs erő':q1*q2>0?'taszítás':'vonzás'],['Térerősség középen',sci(Em,2)+' N/C'],['Megjegyzés','a vonalak alakja csak a töltések arányától függ']]};
   return g}},
-{n:'Áramjárta vezető',cat:'Elektromosság',f:'B = μ₀·I / (2π·r)',params:[{k:'I',l:'Áramerősség',min:-20,max:20,step:.5,val:10,u:'A'},{k:'r',l:'Mérési távolság',min:1,max:10,step:.5,val:3,u:'cm'}],
+{n:'Áramjárta vezető',cat:'Elektromosság',d:'Mágneses tér egy egyenes vezető körül',ic:ICON.vezeto,f:'B = μ₀·I / (2π·r)',params:[{k:'I',l:'Áramerősség',min:-20,max:20,step:.5,val:10,u:'A'},{k:'r',l:'Mérési távolság',min:1,max:10,step:.5,val:3,u:'cm'}],
 make(P){
   const g=new THREE.Group(),wire=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,3,12),fres(C3,true));g.add(wire);
   const rings=[],arrows=[],cur=[];
@@ -1092,7 +1234,7 @@ make(P){
     cur.forEach(c=>{c.visible=!!sg;if(!sg)return;let y=c.userData.y0+sg*((t*sp*.6)%.5);if(y>1.5)y-=3;if(y<-1.5)y+=3;c.position.set(0,y,0);c.rotation.set(sg>0?0:Math.PI,0,0)})};
   g.userData.read=()=>{const B=2e-7*Math.abs(P.I)/(P.r/100);return[['Mágneses indukció',fm(B*1e6,1)+' μT ('+fm(P.r,1)+' cm-re)'],['1 cm-re',fm(2e-7*Math.abs(P.I)/.01*1e6,0)+' μT'],['Összehasonlítás','Föld mágneses tere ≈ 25-65 μT'],['Irány','jobbkéz-szabály: hüvelykujj az áram felé']]};
   return g}},
-{n:'Rúdmágnes',cat:'Elektromosság',f:'az erővonalak É-ból D felé mutatnak (a mágnesen kívül)',params:[{k:'m',l:'Elrendezés',type:'choice',opts:['Egy mágnes','Kettő: vonzás','Kettő: taszítás'],val:0}],
+{n:'Rúdmágnes',cat:'Elektromosság',d:'Mágneses erővonalak, vonzás és taszítás',ic:ICON.magnes,f:'az erővonalak É-ból D felé mutatnak (a mágnesen kívül)',params:[{k:'m',l:'Elrendezés',type:'choice',opts:['Egy mágnes','Kettő: vonzás','Kettő: taszítás'],val:0}],
 make(P){
   const g=new THREE.Group(),lines=new THREE.Group(),bodies=new THREE.Group();g.add(lines,bodies);
   const bar=(xS,xN)=>{const mid=(xS+xN)/2;[[xS,C1,'D'],[xN,C2,'É']].forEach(([xp,col,tx])=>{const half=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(xN-xS)/2,.26,.26),fres(col,true));half.position.set((xp+mid)/2,0,0);bodies.add(half);const lb=label(tx,'#ffffff',.2);lb.position.set((xp+mid)/2,0,.2);bodies.add(lb)})};
@@ -1106,22 +1248,35 @@ make(P){
   g.userData.read=()=>[['Erővonalak','É → D, a mágnesen kívül'],['Kölcsönhatás',P.m==0?'egy mágnes':P.m==1?'É-D szemben: vonzás':'É-É szemben: taszítás'],['Modell','pólusmodell (közelítés)']];
   return g}}
 ];
-const CATS=['Mozgás','Gravitáció','Hullám','Elektromosság'];
+const CATS=['Hajítás','Mozgás','Gravitáció','Hullám','Elektromosság'];
 let phyIdx=-1,phySim=null,phyView=null,phyP={},phyRun=true,graphBuf=[],phyReadT=0;const GMAX=360;
-const phyPanel=$('phyPanel');
-function phyRenderCats(){$('phyCats').innerHTML=CATS.map(c=>`<button data-c="${c}" class="${phySim&&phySim.cat===c?'on':''}">${c}</button>`).join('')}
-function phyRenderSims(cat){$('phySims').innerHTML=SIMS.filter(s=>s.cat===cat).map(s=>`<button data-s="${s.n}" class="${phySim===s?'on':''}">${s.n}</button>`).join('')}
+const phyPanel=$('phyPanel'),phyPicker=$('phyPicker');
+const decs=p=>p.step>=1?0:p.step>=.1?1:2;
+const pct=(p,v)=>((v-p.min)/(p.max-p.min)*100).toFixed(1)+'%';
 function phyRenderParams(){
   const box=$('phyParams');if(!phySim){box.innerHTML='';return}
-  box.innerHTML=phySim.params.map(p=>p.type==='choice'
-    ?`<div class="prm"><span>${p.l}</span><div class="seg" data-k="${p.k}">${p.opts.map((o,i)=>`<button data-v="${i}" class="${phyP[p.k]==i?'on':''}">${o}</button>`).join('')}</div></div>`
-    :`<label class="prm"><span>${p.l}</span><input type="range" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${phyP[p.k]}"><output>${fm(phyP[p.k],p.step<1?(p.step<.1?2:1):0)} ${p.u}</output></label>`).join('');
+  box.innerHTML=phySim.params.map(p=>{
+    if(p.type==='choice')return`<div class="prm2"><div class="ph"><span>${p.l}</span></div><div class="seg" data-k="${p.k}">${p.opts.map((o,i)=>`<button data-v="${i}" class="${phyP[p.k]==i?'on':''}">${o}</button>`).join('')}</div></div>`;
+    const v=phyP[p.k];
+    return`<div class="prm2" data-k="${p.k}"><div class="ph"><span>${p.l}</span><output>${fm(v,decs(p))}<small> ${p.u}</small></output></div>`+
+      `<div class="pr"><button class="st" data-d="-1" aria-label="${p.l} csökkentése">−</button><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}" style="--p:${pct(p,v)}" aria-label="${p.l}"><button class="st" data-d="1" aria-label="${p.l} növelése">+</button></div>`+
+      (p.presets?`<div class="pre">${p.presets.map(([n,x])=>`<button data-pv="${x}" class="${Math.abs(x-v)<1e-9?'on':''}">${n} <small>${fm(x,2)}</small></button>`).join('')}</div>`:'')+`</div>`;
+  }).join('');
+}
+function setParam(k,val){
+  const p=phySim.params.find(q=>q.k===k),row=$('phyParams').querySelector(`.prm2[data-k="${k}"]`);
+  val=Math.min(p.max,Math.max(p.min,Math.round(val/p.step)*p.step));val=+val.toFixed(4);phyP[k]=val;
+  if(row){const r=row.querySelector('input');r.value=val;r.style.setProperty('--p',pct(p,val));row.querySelector('output').innerHTML=`${fm(val,decs(p))}<small> ${p.u}</small>`;
+    row.querySelectorAll('.pre button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.pv-val)<1e-9))}
+  phyChanged();
 }
 function phyChanged(){if(phyView&&phyView.userData.reset)phyView.userData.reset();graphBuf=[]}
-$('phyParams').addEventListener('input',e=>{const r=e.target.closest('input[data-k]');if(!r)return;const p=phySim.params.find(q=>q.k===r.dataset.k);phyP[p.k]=+r.value;r.nextElementSibling.textContent=fm(phyP[p.k],p.step<1?(p.step<.1?2:1):0)+' '+p.u;phyChanged()});
-$('phyParams').addEventListener('click',e=>{const b=e.target.closest('.seg[data-k] button');if(!b)return;const k=b.parentElement.dataset.k;phyP[k]=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));phyChanged()});
-$('phyCats').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const first=SIMS.find(s=>s.cat===b.dataset.c);showSim(first)});
-$('phySims').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)showSim(SIMS.find(s=>s.n===b.dataset.s))});
+$('phyParams').addEventListener('input',e=>{const r=e.target.closest('input[type=range]');if(r)setParam(r.closest('.prm2').dataset.k,+r.value)});
+$('phyParams').addEventListener('click',e=>{
+  const st=e.target.closest('.st');if(st){const k=st.closest('.prm2').dataset.k,p=phySim.params.find(q=>q.k===k);setParam(k,phyP[k]+(+st.dataset.d)*p.step*(p.max-p.min>=50&&p.step<1?10:1));return}
+  const pv=e.target.closest('.pre button');if(pv){setParam(pv.closest('.prm2').dataset.k,+pv.dataset.pv);return}
+  const b=e.target.closest('.seg[data-k] button');if(b){const k=b.parentElement.dataset.k;phyP[k]=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));phyChanged()}
+});
 $('phyRun').onclick=()=>{phyRun=!phyRun;$('phyRun').textContent=phyRun?'Szünet':'Folytatás'};
 $('phyReset').onclick=()=>{phyChanged();phyRun=true;$('phyRun').textContent='Szünet'};
 function showSim(sim){
@@ -1129,10 +1284,22 @@ function showSim(sim){
   const m={n:sim.n,phy:true,info:{title:sim.n,sub:sim.f,rows:[]},make(){phyView=sim.make(phyP);return phyView}};
   if(phyIdx<0){models.push(m);phyIdx=models.length-1}else models[phyIdx]=m;
   holder.quaternion.identity();vx=vy=0;pendX=pendY=0;tScale=1;setModel(phyIdx);statEl.textContent=sim.cat;
-  phyRenderCats();phyRenderSims(sim.cat);phyRenderParams();
+  $('phyTitle').textContent=sim.n;phyRenderParams();
 }
+function pkRender(){
+  const q=norm($('pkSearch').value||'');
+  const html=CATS.map(c=>{const list=SIMS.filter(s=>s.cat===c&&(!q||norm(s.n+' '+s.d+' '+c).includes(q)));if(!list.length)return'';
+    return`<h3>${c}</h3><div class="pk-g">${list.map(s=>`<button class="pk-c${phySim===s?' on':''}" data-s="${esc(s.n)}"><svg viewBox="0 0 48 48" aria-hidden="true">${s.ic}</svg><b>${esc(s.n)}</b><small>${esc(s.d)}</small></button>`).join('')}</div>`}).join('');
+  $('pkList').innerHTML=html||'<p class="hint">Nincs találat.</p>';
+}
+function openPicker(){phyPicker.hidden=false;document.body.classList.add('picker-open');$('pkSearch').value='';pkRender();phyPicker.scrollTop=0}
+function closePicker(){phyPicker.hidden=true;document.body.classList.remove('picker-open')}
+$('pkSearch').addEventListener('input',pkRender);
+$('pkClose').onclick=closePicker;
+$('pkList').addEventListener('click',e=>{const b=e.target.closest('.pk-c');if(!b)return;const sim=SIMS.find(s=>s.n===b.dataset.s);closePicker();showSim(sim);openSheet('phyPanel');phyPanel.classList.remove('mini');phyPanel.querySelector('.mini-t').textContent='▾';phyPanel.scrollTop=0});
+$('phyPick').onclick=openPicker;
 function drawGraph(){
-  const c=$('phyGraph'),G=phyView&&phyView.userData.graph;c.style.display=G?'block':'none';if(!G)return;
+  const c=$('phyGraph'),G=phyView&&phyView.userData.graph;c.style.display=G?'':'none';if(!G)return;
   const W=c.clientWidth||300,H=70,dpr=Math.min(devicePixelRatio,2);if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=H*dpr}
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   x.font='12px system-ui,sans-serif';x.fillStyle='rgba(220,250,255,.75)';x.fillText(G.l,8,14);
@@ -1147,7 +1314,7 @@ function phyFrame(dt){
   simDt=phyRun?dt:0;
   if(!models[ci]||!models[ci].phy||!phyView)return;
   if(phyView.userData.graph&&simDt>0){graphBuf.push(phyView.userData.graph.v());if(graphBuf.length>GMAX)graphBuf.shift()}
-  if(!phyPanel.hidden)drawGraph();
+  if(!phyPanel.hidden&&!phyPanel.classList.contains('mini'))drawGraph();
   phyReadT+=dt;if(phyReadT>.2&&phyView.userData.read){phyReadT=0;renderInfo({title:phySim.n,sub:phySim.f,rows:phyView.userData.read()})}
 }
 
@@ -1160,7 +1327,7 @@ function closeSheet(id){$(id).hidden=true;if($('molPanel').hidden&&$('phyPanel')
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet(b.dataset.close));
 document.querySelectorAll('.mini-t').forEach(b=>b.onclick=()=>{const sh=b.closest('.sheet'),m=sh.classList.toggle('mini');b.textContent=m?'▴':'▾';b.setAttribute('aria-label',m?'Kinyitás':'Összecsukás')});
 $('bMol').onclick=()=>{openSheet('molPanel');molEnsure();molRenderSugg();if(!mol.atoms.length)molPreset('Víz')};
-$('bPhy').onclick=()=>{openSheet('phyPanel');if(!phySim)showSim(SIMS[0]);else if(ci!==phyIdx)showSim(phySim);phyRenderCats();phyRenderSims(phySim.cat);phyRenderParams()};
+$('bPhy').onclick=()=>openPicker();
 $('bMore').onclick=e=>{const m=$('more');m.hidden=!m.hidden;e.currentTarget.classList.toggle('on',!m.hidden);e.currentTarget.setAttribute('aria-expanded',String(!m.hidden))};
 
 window.holoDebug={mol,molStep,MP_,onTap,molPreset,get cur(){return cur},molG,SIMS,showSim};

@@ -17,11 +17,12 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
 - 5 beépített hologram: Ív-reaktor, Bolygó, DNS-spirál, Kristály, Hiperkocka
 - **Atommodell:** beírsz egy elemet (vegyjel, magyar név vagy rendszám), és megjelenik a Bohr-féle atommodellje: protonok és neutronok a magban, elektronok a héjakon, mellette rendszám, atomtömeg, kategória, elektronhéjak és pontos elektronkonfiguráció. Mind a 118 elem benne van.
 - **Molekula-építő:** atomokat adsz hozzá és kötsz össze (egyes, kettős, hármas kötés), a molekula a VSEPR-modell szerint magától felveszi a térbeli alakját. Kiírja a képletet, a nevet (ha ismert), a moláris tömeget, a vegyértékhibákat, a kijelölt atom alakját és a kötésszöget. Kész molekulák: víz, szén-dioxid, metán, ammónia, etén, etanol, kénsav, benzol, glükóz.
-- **Fizika labor:** 10 szimuláció állítható értékekkel, élő mérési adatokkal és grafikonnal:
-  - Mozgás: ferde hajítás (Föld, Hold, Mars, Jupiter), inga (pontos megoldás, mért és képlet szerinti periódus), lejtő súrlódással és erőkkel
-  - Gravitáció: bolygópálya Kepler-törvényekkel (egyenlő idők alatt egyenlő területek)
-  - Hullám: haladó hullám, állóhullám húron, interferencia két forrással
-  - Elektromosság: ponttöltések erővonalai és Coulomb-erő, áramjárta vezető mágneses tere, rúdmágnesek
+- **Fizika labor:** 13 kísérlet, teljes képernyős kártyás választóval és kereséssel. Mindegyikben csúszkákkal állíthatod az értékeket (a gravitációnál Föld, Hold, Mars és Jupiter gyorsgombbal), élőben látod a mérési adatokat és a grafikont:
+  - Hajítás: ferde (szög, dobóerő, tömeg, gravitáció), vízszintes (toronyból), függőleges (feldobás). A kezdősebesség a dobóerőből jön: v₀ = F·Δt / m, Δt = 0,1 s
+  - Mozgás: erő és gyorsulás (Newton II. súrlódással), inga (pontos megoldás), lejtő erőnyilakkal
+  - Gravitáció: bolygópálya Kepler-törvényekkel
+  - Hullám: haladó hullám, állóhullám, interferencia
+  - Elektromosság: ponttöltések, áramjárta vezető, rúdmágnesek
 - **Saját modell:** GLB, OBJ vagy STL fájl betöltése, automatikus középre igazítással és méretezéssel
 - **Színek:** 6 téma (Cián, Iron Man, Mátrix, Plazma, Láva, Jég) vagy saját szín, a választás megmarad
 - **Diák távirányító:** a Holo Asztallal egy másik eszközön futó diavetítést lapozhatsz (gombbal vagy csippentés + oldalra húzás). A diák oldalán egy sor kell hozzá:
