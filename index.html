@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#02060b">
 <title>Holo Asztal</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Holo Asztal">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 /* VOICE: sci-fi labor, csendes, fénylő
    IDEA: asztali hologram-projektor, amit a kezeddel irányítasz
@@ -238,6 +245,9 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import {Line2} from 'three/addons/lines/Line2.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+import {LineGeometry} from 'three/addons/lines/LineGeometry.js';
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 {
 const $=id=>document.getElementById(id);
@@ -773,12 +783,31 @@ function dynLine(max,col,op=.8){
     clear(){L.n=0;g.setDrawRange(0,0)}};
   return L;
 }
-const coneG=new THREE.ConeGeometry(.045,.13,12),XAX=new THREE.Vector3(1,0,0),YAX=new THREE.Vector3(0,1,0);
-function arrow(col){
-  const g=new THREE.Group(),shaft=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(1,0,0)]),lm(col,.95));
-  const head=new THREE.Mesh(coneG,fres(col,true));head.rotation.z=-Math.PI/2;g.add(shaft,head);
+const coneG=new THREE.ConeGeometry(.045,.13,12),headG=new THREE.ConeGeometry(.075,.22,16),XAX=new THREE.Vector3(1,0,0),YAX=new THREE.Vector3(0,1,0);
+// vastag vonalak (Line2): a szélesség képpontban értendő, a sima WebGL-vonal mindig 1 px
+const fatMats=new Set();
+function fatMat(col,w,op=.95,dashed=false){
+  const k=col+'_fat_'+w+'_'+op+(dashed?'d':'');if(lineCache.has(k))return lineCache.get(k);
+  const m=new LineMaterial({color:themed(col),linewidth:w,transparent:true,opacity:op,dashed,dashSize:.13,gapSize:.09,worldUnits:false,depthWrite:false});
+  m.resolution.set(innerWidth,innerHeight);fatMats.add(m);lineCache.set(k,m);return m;
+}
+addEventListener('resize',()=>fatMats.forEach(m=>m.resolution.set(innerWidth,innerHeight)));
+function fatLine(max,col,w=4,op=.95,dashed=false){
+  const o=new Line2(new LineGeometry(),fatMat(col,w,op,dashed));o.frustumCulled=false;o.visible=false;o.renderOrder=2;
+  const pts=[];
+  const upd=()=>{if(pts.length<2){o.visible=false;return}o.visible=true;const a=new Float32Array(pts.length*3);
+    pts.forEach((p,i)=>{a[i*3]=p.x;a[i*3+1]=p.y;a[i*3+2]=p.z});o.geometry.dispose();o.geometry=new LineGeometry();o.geometry.setPositions(a);if(dashed)o.computeLineDistances()};
+  return{o,get n(){return pts.length},
+    set(arr){pts.length=0;for(let i=0;i<Math.min(arr.length,max);i++)pts.push({x:arr[i].x,y:arr[i].y,z:arr[i].z||0});upd()},
+    push(p){pts.push({x:p.x,y:p.y,z:p.z||0});if(pts.length>max)pts.shift();upd()},
+    clear(){pts.length=0;upd()}};
+}
+function arrow(col,w=5){
+  const g=new THREE.Group(),sg=new LineGeometry();sg.setPositions([0,0,0,1,0,0]);
+  const shaft=new Line2(sg,fatMat(col,w,.95));shaft.frustumCulled=false;
+  const head=new THREE.Mesh(headG,fres(col,true));head.rotation.z=-Math.PI/2;g.add(shaft,head);
   const d=new THREE.Vector3();
-  g.userData.set=(from,vec)=>{const L=vec.length();g.visible=L>.02;if(!g.visible)return;g.position.copy(from);d.copy(vec).normalize();g.quaternion.setFromUnitVectors(XAX,d);shaft.scale.set(Math.max(L-.1,.001),1,1);head.position.set(L-.065,0,0)};
+  g.userData.set=(from,vec)=>{const L=vec.length();g.visible=L>.04;if(!g.visible)return;g.position.copy(from);d.copy(vec).normalize();g.quaternion.setFromUnitVectors(XAX,d);shaft.scale.set(Math.max(L-.18,.001),1,1);head.position.set(L-.11,0,0)};
   return g;
 }
 function clearGroup(g){while(g.children.length){const c=g.children.pop();c.traverse(o=>{if(o.geometry&&o.geometry!==coneG)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()})}}
@@ -1009,8 +1038,8 @@ const THROWS=[
 {n:'Ferde hajítás',cat:'Hajítás',d:'Szög, dobóerő és gravitáció: milyen messzire repül?',ic:ICON.ferde,f:'v₀ = F·Δt / m (Δt = 0,1 s) · R = v₀²·sin 2α / g',
 params:[{k:'a',l:'Szög',min:0,max:90,step:1,val:45,u:'°'},{k:'F',l:'Dobóerő',min:5,max:500,step:1,val:100,u:'N'},{k:'m',l:'Tömeg',min:.1,max:5,step:.05,val:.5,u:'kg'},G2],
 make(P){
-  const g=new THREE.Group(),ground=dynLine(2,C1,.5),pred=dynLine(121,C1,.22),trail=dynLine(500,C2,.95),arc=dynLine(41,C3,.8);
-  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.08,2),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2),fA=arrow(0xffffff);
+  const g=new THREE.Group(),_sc=g.scale.setScalar(1.08),ground=fatLine(2,C1,5,.6),pred=fatLine(121,C1,3,.55,true),trail=fatLine(500,C2,7,.95),arc=fatLine(41,C3,5,.9);
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.13,3),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2),fA=arrow(0xffffff);
   g.add(ground.o,pred.o,trail.o,arc.o,ball,av,ax,ay,fA);
   const x0=-1.4,y0=-1.1;let s,t,vx,vy,T,R,H,gv,wait,v0,ts,al,angL=null,fL=null;
   function reset(){
@@ -1019,8 +1048,8 @@ make(P){
     const pts=[];for(let i=0;i<=120;i++){const tt=T*i/120;pts.push({x:x0+vx*tt*s,y:y0+(vy*tt-gv*tt*tt/2)*s})}pred.set(pts);
     ground.set([{x:x0-.15,y:y0},{x:x0+Math.max(R*s,.6)+.15,y:y0}]);
     const ap=[];for(let i=0;i<=40;i++){const q=al*i/40;ap.push({x:x0+Math.cos(q)*.42,y:y0+Math.sin(q)*.42})}arc.set(ap);
-    if(angL)g.remove(angL);angL=label(P.a+'°',TH.c3,.2);angL.position.set(x0+Math.cos(al/2)*.66+.05,y0+Math.sin(al/2)*.66,0);g.add(angL);
-    if(fL)g.remove(fL);fL=label('F','#ffffff',.18);g.add(fL);
+    if(angL)g.remove(angL);angL=label(P.a+'°',TH.c3,.28);angL.position.set(x0+Math.cos(al/2)*.66+.05,y0+Math.sin(al/2)*.66,0);g.add(angL);
+    if(fL)g.remove(fL);fL=label('F','#ffffff',.25);g.add(fL);
   }
   reset();
   const yAt=()=>Math.max(0,vy*t-gv*t*t/2);
@@ -1039,13 +1068,13 @@ make(P){
 {n:'Vízszintes hajítás',cat:'Hajítás',d:'Leesés egy toronyból vízszintes kezdősebességgel',ic:ICON.vizsz,f:'t = √(2h / g) · x = v₀·t',
 params:[{k:'h',l:'Magasság',min:1,max:100,step:1,val:20,u:'m'},{k:'F',l:'Dobóerő',min:0,max:500,step:1,val:50,u:'N'},{k:'m',l:'Tömeg',min:.1,max:5,step:.05,val:.5,u:'kg'},G2],
 make(P){
-  const g=new THREE.Group(),ground=dynLine(2,C1,.5),tower=dynLine(3,C1,.7),pred=dynLine(121,C1,.22),trail=dynLine(500,C2,.95);
-  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.08,2),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2);g.add(ground.o,tower.o,pred.o,trail.o,ball,av,ax,ay);
+  const g=new THREE.Group(),_sc=g.scale.setScalar(1.08),ground=fatLine(2,C1,5,.6),tower=fatLine(3,C1,6,.8),pred=fatLine(121,C1,3,.55,true),trail=fatLine(500,C2,7,.95);
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.13,3),fres(C3,true)),av=arrow(C3),ax=arrow(C1),ay=arrow(C2);g.add(ground.o,tower.o,pred.o,trail.o,ball,av,ax,ay);
   const x0=-1.3,y0=-1.1;let s,t,v0,T,X,gv,wait,ts,hL=null;
   function reset(){gv=P.g;v0=P.F*FT/P.m;T=Math.sqrt(2*P.h/gv);X=v0*T;s=Math.min(2.25/P.h,2.6/Math.max(X,.3));ts=Math.max(1,T/3.5);t=0;wait=0;trail.clear();
     const top=y0+P.h*s;tower.set([{x:x0-.25,y:y0},{x:x0-.25,y:top},{x:x0,y:top}]);ground.set([{x:x0-.4,y:y0},{x:x0+Math.max(X*s,.5)+.2,y:y0}]);
     const pts=[];for(let i=0;i<=120;i++){const tt=T*i/120;pts.push({x:x0+v0*tt*s,y:top-gv*tt*tt/2*s})}pred.set(pts);
-    if(hL)g.remove(hL);hL=label('h = '+P.h+' m',TH.c1,.17);hL.position.set(x0-.25-.36,(y0+top)/2,0);g.add(hL)}
+    if(hL)g.remove(hL);hL=label('h = '+P.h+' m',TH.c1,.25);hL.position.set(x0-.25-.36,(y0+top)/2,0);g.add(hL)}
   reset();
   const yAt=()=>Math.max(0,P.h-gv*t*t/2);
   g.userData.reset=reset;
@@ -1058,8 +1087,8 @@ make(P){
 {n:'Függőleges hajítás',cat:'Hajítás',d:'Feldobás egyenesen felfelé: meddig emelkedik?',ic:ICON.fugg,f:'H = v₀² / 2g · T = 2·v₀ / g',
 params:[{k:'F',l:'Dobóerő',min:5,max:500,step:1,val:60,u:'N'},{k:'m',l:'Tömeg',min:.1,max:5,step:.05,val:.5,u:'kg'},G2],
 make(P){
-  const g=new THREE.Group(),ground=dynLine(2,C1,.5),axis=dynLine(2,C1,.35),hl=dynLine(2,C3,.6),yt=dynLine(300,C2,.55),ticks=new THREE.Group();
-  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.09,2),fres(C3,true)),va=arrow(C2);g.add(ground.o,axis.o,hl.o,yt.o,ticks,ball,va);
+  const g=new THREE.Group(),_sc=g.scale.setScalar(1.08),ground=fatLine(2,C1,5,.6),axis=fatLine(2,C1,4,.35),hl=fatLine(2,C3,3,.7,true),yt=fatLine(300,C2,5,.6),ticks=new THREE.Group();
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.14,3),fres(C3,true)),va=arrow(C2);g.add(ground.o,axis.o,hl.o,yt.o,ticks,ball,va);
   const y0=-1.1,bx=-.9;let s,t,v0,T,H,gv,wait,ts,HL=null;
   function reset(){gv=P.g;v0=P.F*FT/P.m;H=v0*v0/(2*gv);T=2*v0/gv;s=2.2/Math.max(H,.5);ts=Math.max(1,T/4);t=0;wait=0;yt.clear();
     ground.set([{x:-1.6,y:y0},{x:1.6,y:y0}]);axis.set([{x:-1.35,y:y0},{x:-1.35,y:y0+H*s}]);hl.set([{x:-1.35,y:y0+H*s},{x:1.4,y:y0+H*s}]);
@@ -1078,8 +1107,8 @@ make(P){
 {n:'Erő és gyorsulás',cat:'Mozgás',d:'Newton II. törvénye súrlódással: F = m·a',ic:ICON.ero,f:'a = (F − μ·m·g) / m',
 params:[{k:'F',l:'Húzóerő',min:0,max:100,step:1,val:30,u:'N'},{k:'m',l:'Tömeg',min:1,max:20,step:.5,val:5,u:'kg'},{k:'mu',l:'Súrlódás μ',min:0,max:.6,step:.01,val:.2,u:''},G2],
 make(P){
-  const g=new THREE.Group(),ground=dynLine(2,C1,.6),marks=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.3),fres(C3,true));
-  const aF=arrow(C2),aS=arrow(0xffffff),aG=arrow(C1),aN=arrow(C1),lF=label('F',TH.c2,.18),lS=label('S',TH.c3,.18),lG=label('G',TH.c1,.18),lN=label('N',TH.c1,.18);
+  const g=new THREE.Group(),_sc=g.scale.setScalar(1.08),ground=fatLine(2,C1,5,.6),marks=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.56,.42,.4),fres(C3,true));
+  const aF=arrow(C2),aS=arrow(0xffffff),aG=arrow(C1),aN=arrow(C1),lF=label('F',TH.c2,.25),lS=label('S',TH.c3,.25),lG=label('G',TH.c1,.25),lN=label('N',TH.c1,.25);
   g.add(ground.o,marks,box,aF,aS,aG,aN,lF,lS,lG,lN);
   const yG=-.5,Lm=10,sx=3/Lm,x0=-1.5;ground.set([{x:-1.7,y:yG},{x:1.7,y:yG}]);
   {const tp=[];for(let i=0;i<=Lm;i++)tp.push(new THREE.Vector3(x0+i*sx,yG,0),new THREE.Vector3(x0+i*sx,yG-(i%5?.06:.12),0));marks.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tp),lm(C1,.45)))}
@@ -1088,12 +1117,12 @@ make(P){
   reset();
   g.userData.reset=reset;
   g.userData.tick=()=>{if(moving){if(x<Lm){t=Math.min(t+simDt,Math.sqrt(2*Lm/acc));v=acc*t;x=Math.min(Lm,acc*t*t/2)}else{wait+=simDt;if(wait>1)reset()}}
-    const c=new THREE.Vector3(x0+.21+x*sx*.86,yG+.16,0);box.position.copy(c);
+    const c=new THREE.Vector3(x0+.28+x*sx*.82,yG+.21,0);box.position.copy(c);
     const W=P.m*P.g,k=.9/Math.max(P.F,W,10);
-    aF.userData.set(c.clone().add(new THREE.Vector3(.21,0,0)),new THREE.Vector3(P.F*k,0,0));lF.position.copy(c).add(new THREE.Vector3(.21+P.F*k+.12,0,0));lF.visible=P.F*k>.03;
-    aS.userData.set(c.clone().add(new THREE.Vector3(-.21,-.1,0)),new THREE.Vector3(-Fs*k,0,0));lS.position.copy(c).add(new THREE.Vector3(-.21-Fs*k-.12,-.1,0));lS.visible=Fs*k>.03;
+    aF.userData.set(c.clone().add(new THREE.Vector3(.28,0,0)),new THREE.Vector3(P.F*k,0,0));lF.position.copy(c).add(new THREE.Vector3(.28+P.F*k+.16,0,0));lF.visible=P.F*k>.03;
+    aS.userData.set(c.clone().add(new THREE.Vector3(-.28,-.12,0)),new THREE.Vector3(-Fs*k,0,0));lS.position.copy(c).add(new THREE.Vector3(-.28-Fs*k-.16,-.12,0));lS.visible=Fs*k>.03;
     aG.userData.set(c,new THREE.Vector3(0,-W*k,0));lG.position.copy(c).add(new THREE.Vector3(.12,-W*k,0));
-    aN.userData.set(c.clone().add(new THREE.Vector3(0,.16,0)),new THREE.Vector3(0,W*k,0));lN.position.copy(c).add(new THREE.Vector3(.12,.16+W*k,0))};
+    aN.userData.set(c.clone().add(new THREE.Vector3(0,.21,0)),new THREE.Vector3(0,W*k,0));lN.position.copy(c).add(new THREE.Vector3(.12,.16+W*k,0))};
   g.userData.read=()=>moving?[['Gyorsulás',fm(acc,2)+' m/s²'],['Sebesség',fm(v,2)+' m/s'],['Megtett út',fm(x,2)+' m'],['Idő',fm(t,2)+' s'],['Súrlódási erő',fm(Fs,1)+' N'],['Eredő erő',fm(P.F-Fs,1)+' N']]
     :[['Állapot','nem mozdul meg'],['Ok','F ≤ μ·m·g = '+fm(P.mu*P.m*P.g,1)+' N'],['Tapadási súrlódás',fm(Fs,1)+' N'],['Eredő erő','0 N']];
   g.userData.graph={l:'Sebesség (m/s)',v:()=>v};
@@ -1385,13 +1414,13 @@ function loop(now){
   scale+=(tScale-scale)*Math.min(1,dt*8);
   {const sh=document.querySelector('.sheet:not([hidden])'),tf=sh?Math.min(.62,sh.offsetHeight/innerHeight):0;sheetF+=(tf-sheetF)*Math.min(1,dt*8);
    if(Math.abs(sheetF-lastSF)>.001||(cam.view&&cam.view.enabled&&cam.view.fullWidth!==innerWidth)){lastSF=sheetF;const w=innerWidth,h=innerHeight;if(sheetF>.002)cam.setViewOffset(w,h,0,h*sheetF*.5,w,h);else cam.clearViewOffset()}}
-  holder.scale.setScalar(scale*(1-sheetF*.55));
+  holder.scale.setScalar(scale*(1-sheetF*(models[ci]&&models[ci].phy?.18:.45)));
   swapT=Math.min(1,swapT+dt*2.2);const e=1-Math.pow(1-swapT,3);cur.scale.setScalar(Math.max(.001,e));
   fading=fading.filter(m=>{m.scale.multiplyScalar(Math.exp(-9*dt));m.rotation.y+=dt*6;if(m.scale.x<.02){holder.remove(m);return false}return true});
   phyFrame(dt);
   holder.traverse(o=>o.userData.tick&&o.userData.tick(U.t.value));
   const still=models[ci]&&(models[ci].phy||models[ci].mol);
-  holder.position.y=.25+(still?0:Math.sin(U.t.value*1.2)*.06);
+  holder.position.y=(models[ci]&&models[ci].phy?-.08:.25)+(still?0:Math.sin(U.t.value*1.2)*.06);
   base.children[0].rotation.z=U.t.value*.3;grid.rotation.y=-U.t.value*.1;
   for(let i=0;i<PN;i++){let y=pp[i*3+1]+dt*.18;if(y>2.45)y=-1.75;pp[i*3+1]=y}
   pg.attributes.position.needsUpdate=true;
