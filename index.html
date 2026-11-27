@@ -84,8 +84,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- jelenet ---------- */
 const cv=$('gl');
-let PR=Math.min(devicePixelRatio,1.5);
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
+const PRMAX=Math.min(devicePixelRatio,2);let PR=PRMAX;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.setPixelRatio(PR);
 const S=new THREE.Scene();S.background=new THREE.Color(0x02060b);
 const cam=new THREE.PerspectiveCamera(50,1,.1,100);
@@ -397,7 +397,9 @@ function loop(now){
   if(pendX||pendY){const f=1-Math.exp(-dt*28);rotate(pendX*f,pendY*f);pendX-=pendX*f;pendY-=pendY*f;if(Math.abs(pendX)+Math.abs(pendY)<1e-4)pendX=pendY=0}
   curs.forEach((c,i)=>{const h=hsNow[i];if(!h||h.dx==null)return;const f=1-Math.exp(-dt*30);h.dx+=(h.x-h.dx)*f;h.dy+=(h.y-h.dy)*f;c.style.transform=`translate(${h.dx*innerWidth}px,${h.dy*innerHeight}px)`});
   // ha akad a rajzolás, kisebb felbontásra váltunk
-  fAvg=fAvg*.95+dt*.05;if(PR>1&&fAvg>.026&&now-prDrop>2000){PR=Math.max(1,PR-.25);R.setPixelRatio(PR);size();prDrop=now}
+  fAvg=fAvg*.95+dt*.05;
+  if(PR>1.25&&fAvg>.024&&now-prDrop>2000){PR=Math.max(1.25,PR-.25);R.setPixelRatio(PR);size();prDrop=now}
+  else if(PR<PRMAX&&fAvg<.0175&&now-prDrop>4000){PR=Math.min(PRMAX,PR+.25);R.setPixelRatio(PR);size();prDrop=now}
   const touching=ptr.size>0;
   if(!grabbing&&!touching){
     rotate(vx*dt,vy*dt);const k=Math.exp(-1.4*dt);vx*=k;vy*=k;
