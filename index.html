@@ -32,6 +32,21 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cur{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid var(--c);border-radius:50%;box-shadow:0 0 16px var(--c),inset 0 0 10px var(--c);pointer-events:none;opacity:0;transition:opacity .2s,width .15s,height .15s,margin .15s,border-color .15s,box-shadow .15s}
 .cur.grab{width:26px;height:26px;margin:-13px 0 0 -13px;border-color:var(--c2);box-shadow:0 0 22px var(--c2);background:rgba(255,79,216,.3)}
 .cur.fist{border-style:dashed;border-color:#9dff6a;box-shadow:0 0 22px #9dff6a}
+#info{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 66px);width:min(290px,calc(100vw - 24px));padding:10px 12px;border:1px solid rgba(65,240,255,.35);border-radius:14px;background:rgba(2,12,18,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+#info[hidden],#atomPanel[hidden]{display:none}
+#iSym{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+#iSym b{font-size:30px;line-height:1;color:var(--c);text-shadow:0 0 12px var(--c)}
+#iSym span{font-size:13px;opacity:.8}
+#iRows{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}
+@media(max-height:760px){#iRows dt:nth-of-type(1),#iRows dd:nth-of-type(1){display:none}}
+#iRows dt{opacity:.65}#iRows dd{margin:0;font-variant-numeric:tabular-nums}
+.pr{color:var(--c2)}.ne{color:var(--c)}.el{color:#9dff6a}
+#atomPanel{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:12px;border:1px solid rgba(65,240,255,.45);border-radius:16px;background:rgba(2,12,18,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#atomIn{width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:rgba(65,240,255,.08);border:1px solid rgba(65,240,255,.5);border-radius:10px;padding:0 12px;min-height:46px;user-select:text;-webkit-user-select:text}
+#atomIn:focus{outline:2px solid var(--c);outline-offset:1px}
+#sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#sugg button{min-height:40px;padding:0 12px;font-size:14px}
+#sugg .none{font-size:13px;opacity:.7;padding:6px 2px}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0a3540,#02060b 70%);z-index:5;overflow:auto;touch-action:auto}
 #start .box{max-width:420px}
 #start h1{font-size:44px;line-height:1.05;color:var(--c);text-shadow:0 0 20px var(--c);margin-bottom:12px;text-align:center}
@@ -50,11 +65,17 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div class="scan"></div><div class="vig"></div>
 <div id="hud"><div id="name">Holo Asztal</div><div id="stat">Indításra vár</div></div>
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
+<div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
+<div id="atomPanel" hidden>
+  <input id="atomIn" type="text" placeholder="Elem: pl. Fe, vas vagy 26" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Kémiai elem">
+  <div id="sugg"></div>
+</div>
 <div class="cur" id="c0"></div><div class="cur" id="c1"></div>
 <div id="bar">
   <button id="bNext">Következő</button>
   <button id="bCam">Kamera</button>
   <button id="bMir" class="on">Tükrözés</button>
+  <button id="bAtom">Atom</button>
   <button id="bLoad">Saját modell</button>
   <input id="fileIn" type="file" accept=".glb,.gltf,.obj,.stl" hidden>
 </div>
@@ -94,13 +115,19 @@ addEventListener('resize',size);size();
 
 const U={t:{value:0},boost:{value:0}};
 const matCache=new Map(),lineCache=new Map();
-function fres(col){
-  if(matCache.has(col))return matCache.get(col);
-  const m=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(col)},t:U.t,boost:U.boost},
-    vertexShader:`varying vec3 n;varying vec3 v;varying float y;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-mv.xyz);y=(modelMatrix*vec4(position,1.)).y;gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`uniform vec3 c;uniform float t;uniform float boost;varying vec3 n;varying vec3 v;varying float y;void main(){float f=pow(1.-abs(dot(n,v)),2.2);float s=.72+.28*sin(y*38.-t*6.);gl_FragColor=vec4(c*(f*1.5+.05+boost)*s,1.);}`,
-    transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-  matCache.set(col,m);return m;
+function fres(col,solid=false){
+  const key=col+(solid?'s':'');
+  if(matCache.has(key))return matCache.get(key);
+  const m=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(col)},t:U.t,boost:U.boost,op:{value:solid?1:0}},
+    vertexShader:`varying vec3 n;varying vec3 v;varying float y;void main(){vec4 p=vec4(position,1.);vec3 nn=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;
+#endif
+vec4 mv=modelViewMatrix*p;n=normalize(normalMatrix*nn);v=normalize(-mv.xyz);y=(modelMatrix*p).y;gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform vec3 c;uniform float t;uniform float boost;uniform float op;varying vec3 n;varying vec3 v;varying float y;void main(){float f=pow(1.-abs(dot(n,v)),2.2);float s=.72+.28*sin(y*38.-t*6.);
+vec3 col=op>.5?c*(.3+f*1.3+boost)*(.88+.12*s):c*(f*1.5+.05+boost)*s;gl_FragColor=vec4(col,1.);}`,
+    transparent:!solid,blending:solid?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:solid,side:solid?THREE.FrontSide:THREE.DoubleSide});
+  matCache.set(key,m);return m;
 }
 function lm(col,op=.6){
   const k=col+'_'+op;if(lineCache.has(k))return lineCache.get(k);
@@ -188,7 +215,7 @@ function setModel(i){
   ci=(i+models.length)%models.length;
   if(cur)fading.push(cur);
   cur=models[ci].make();cur.scale.setScalar(.001);holder.add(cur);swapT=0;
-  nameEl.textContent=models[ci].n;U.boost.value=.6;
+  nameEl.textContent=models[ci].n;U.boost.value=.6;renderInfo(models[ci].info);
   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
 }
 setModel(0);
@@ -363,6 +390,126 @@ function prep(root){
   parts.forEach(p=>{p.geo.applyMatrix4(m);p.geo.computeBoundingSphere();if(tris<150000)p.edges=new THREE.EdgesGeometry(p.geo,30)});
   return parts;
 }
+
+/* ---------- atommodell ---------- */
+const EDATA='H|hidrogén|1.008,He|hélium|4.0026,Li|lítium|6.94,Be|berillium|9.0122,B|bór|10.81,C|szén|12.011,N|nitrogén|14.007,O|oxigén|15.999,F|fluor|18.998,Ne|neon|20.180,'+
+'Na|nátrium|22.990,Mg|magnézium|24.305,Al|alumínium|26.982,Si|szilícium|28.085,P|foszfor|30.974,S|kén|32.06,Cl|klór|35.45,Ar|argon|39.948,K|kálium|39.098,Ca|kalcium|40.078,'+
+'Sc|szkandium|44.956,Ti|titán|47.867,V|vanádium|50.942,Cr|króm|51.996,Mn|mangán|54.938,Fe|vas|55.845,Co|kobalt|58.933,Ni|nikkel|58.693,Cu|réz|63.546,Zn|cink|65.38,'+
+'Ga|gallium|69.723,Ge|germánium|72.630,As|arzén|74.922,Se|szelén|78.971,Br|bróm|79.904,Kr|kripton|83.798,Rb|rubídium|85.468,Sr|stroncium|87.62,Y|ittrium|88.906,Zr|cirkónium|91.224,'+
+'Nb|nióbium|92.906,Mo|molibdén|95.95,Tc|technécium|[98],Ru|ruténium|101.07,Rh|ródium|102.91,Pd|palládium|106.42,Ag|ezüst|107.87,Cd|kadmium|112.41,In|indium|114.82,Sn|ón|118.71,'+
+'Sb|antimon|121.76,Te|tellúr|127.60,I|jód|126.90,Xe|xenon|131.29,Cs|cézium|132.91,Ba|bárium|137.33,La|lantán|138.91,Ce|cérium|140.12,Pr|prazeodímium|140.91,Nd|neodímium|144.24,'+
+'Pm|prométium|[145],Sm|szamárium|150.36,Eu|európium|151.96,Gd|gadolínium|157.25,Tb|terbium|158.93,Dy|diszprózium|162.50,Ho|holmium|164.93,Er|erbium|167.26,Tm|túlium|168.93,Yb|itterbium|173.05,'+
+'Lu|lutécium|174.97,Hf|hafnium|178.49,Ta|tantál|180.95,W|volfrám|183.84,Re|rénium|186.21,Os|ozmium|190.23,Ir|irídium|192.22,Pt|platina|195.08,Au|arany|196.97,Hg|higany|200.59,'+
+'Tl|tallium|204.38,Pb|ólom|207.2,Bi|bizmut|208.98,Po|polónium|[209],At|asztácium|[210],Rn|radon|[222],Fr|francium|[223],Ra|rádium|[226],Ac|aktínium|[227],Th|tórium|232.04,'+
+'Pa|protaktínium|231.04,U|urán|238.03,Np|neptúnium|[237],Pu|plutónium|[244],Am|amerícium|[243],Cm|kűrium|[247],Bk|berkélium|[247],Cf|kalifornium|[251],Es|einsteinium|[252],Fm|fermium|[257],'+
+'Md|mendelévium|[258],No|nobélium|[259],Lr|laurencium|[266],Rf|raderfordium|[267],Db|dubnium|[268],Sg|sziborgium|[269],Bh|bohrium|[270],Hs|hasszium|[269],Mt|meitnérium|[278],Ds|darmstadtium|[281],'+
+'Rg|röntgenium|[282],Cn|kopernícium|[285],Nh|nihónium|[286],Fl|fleróvium|[289],Mc|moszkóvium|[290],Lv|livermórium|[293],Ts|tennesszium|[294],Og|oganeszon|[294]';
+const EL=EDATA.split(',').map((x,i)=>{const [sym,name,m]=x.split('|');return{z:i+1,sym,name,mass:m,a:Math.round(parseFloat(m.replace(/[\[\]]/g,'')))}});
+const LN='spdf',ORB=[];
+for(let s=1;s<=8;s++)for(let l=Math.min(s-1,3);l>=0;l--){const n=s-l;if(n>l)ORB.push([n,l])}
+// a Madelung-szabálytól eltérő, mért alapállapotú konfigurációk
+const EXC={24:{'4s':-1,'3d':1},29:{'4s':-1,'3d':1},41:{'5s':-1,'4d':1},42:{'5s':-1,'4d':1},44:{'5s':-1,'4d':1},45:{'5s':-1,'4d':1},46:{'5s':-2,'4d':2},47:{'5s':-1,'4d':1},
+  57:{'4f':-1,'5d':1},58:{'4f':-1,'5d':1},64:{'4f':-1,'5d':1},78:{'6s':-1,'5d':1},79:{'6s':-1,'5d':1},
+  89:{'5f':-1,'6d':1},90:{'5f':-2,'6d':2},91:{'5f':-1,'6d':1},92:{'5f':-1,'6d':1},93:{'5f':-1,'6d':1},96:{'5f':-1,'6d':1},103:{'6d':-1,'7p':1}};
+function config(Z){
+  const occ={};let left=Z;
+  for(const [n,l] of ORB){if(!left)break;const c=Math.min(left,2*(2*l+1));occ[n+LN[l]]=c;left-=c}
+  const ex=EXC[Z];if(ex)for(const k in ex)occ[k]=(occ[k]||0)+ex[k];
+  for(const k in occ)if(!occ[k])delete occ[k];
+  return occ;
+}
+const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function confStr(Z){
+  const occ=config(Z),ng=[86,54,36,18,10,2].find(x=>x<Z);let core={},pre='';
+  if(ng){core=config(ng);pre='['+EL[ng-1].sym+'] '}
+  const ks=Object.keys(occ).filter(k=>occ[k]-(core[k]||0)>0).sort((a,b)=>parseInt(a)-parseInt(b)||LN.indexOf(a.slice(-1))-LN.indexOf(b.slice(-1)));
+  return pre+ks.map(k=>k+sup(occ[k]-(core[k]||0))).join(' ');
+}
+function shellsOf(Z){const occ=config(Z),s=[];for(const k in occ){const n=parseInt(k);s[n-1]=(s[n-1]||0)+occ[k]}return Array.from(s,x=>x||0)}
+function catOf(z){
+  const has=a=>a.includes(z);
+  if(z>=104)return'szupernehéz elem';
+  if(z>=57&&z<=71)return'lantanoida';if(z>=89&&z<=103)return'aktinoida';
+  if(has([2,10,18,36,54,86]))return'nemesgáz';if(has([3,11,19,37,55,87]))return'alkálifém';if(has([4,12,20,38,56,88]))return'alkáliföldfém';
+  if(has([9,17,35,53,85]))return'halogén';if(has([1,6,7,8,15,16,34]))return'nemfém';if(has([5,14,32,33,51,52]))return'félfém';
+  if((z>=21&&z<=30)||(z>=39&&z<=48)||(z>=72&&z<=80))return'átmenetifém';
+  return'fém';
+}
+const isRad=z=>z===43||z===61||z>=84;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+function makeAtom(el){
+  const g=new THREE.Group(),Z=el.z,A=Math.max(el.a,Z),N=A-Z;
+  // mag: protonok és neutronok egyenletesen szórva egy gömbben, rendszámonként mindig ugyanúgy
+  let seed=Z*9301+49297;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const ids=[...Array(A).keys()];for(let i=A-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  const isP=new Array(A).fill(false);for(let i=0;i<Z;i++)isP[ids[i]]=true;
+  const R=.085*Math.cbrt(A),ng=new THREE.IcosahedronGeometry(.072,2);
+  const pM=new THREE.InstancedMesh(ng,fres(C2,true),Z),nM=N?new THREE.InstancedMesh(ng,fres(C1,true),N):null;
+  const mat=new THREE.Matrix4();let pi=0,ni=0;
+  for(let i=0;i<A;i++){
+    const r=A==1?0:R*Math.cbrt(((i*.7548776662)%1)*.92+.08),yy=1-2*(i+.5)/A,rr=Math.sqrt(1-yy*yy),th=i*2.39996323;
+    mat.makeTranslation(Math.cos(th)*rr*r,yy*r,Math.sin(th)*rr*r);
+    if(isP[i])pM.setMatrixAt(pi++,mat);else nM.setMatrixAt(ni++,mat);
+  }
+  const nuc=new THREE.Group();nuc.add(pM);if(nM)nuc.add(nM);g.add(nuc);
+  // elektronhéjak
+  const sh=shellsOf(Z),r0=R+.38,eg=new THREE.IcosahedronGeometry(.055,1),spin=[];
+  sh.forEach((cnt,k)=>{
+    const r=r0+k*.3,tilt=new THREE.Group(),rot=new THREE.Group();
+    tilt.rotation.set(Math.sin(k*1.7+.4)*.55,Math.cos(k*1.3)*.5,0);
+    const pts=[];for(let j=0;j<=96;j++){const a=j/96*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,0))}
+    tilt.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm(C1,.3)));
+    for(let j=0;j<cnt;j++){const a=j/cnt*Math.PI*2,e=new THREE.Mesh(eg,fres(C3));e.position.set(Math.cos(a)*r,Math.sin(a)*r,0);rot.add(e)}
+    tilt.add(rot);g.add(tilt);spin.push([rot,(k%2?-1:1)*1.1/Math.pow(k+1,.8)]);
+  });
+  const outer=r0+(sh.length-1)*.3;g.scale.setScalar(Math.min(2.1,1.55/outer));
+  g.userData.tick=t=>{nuc.rotation.y=t*.25;nuc.rotation.x=Math.sin(t*.4)*.3;spin.forEach(([o,s])=>o.rotation.z=t*s)};
+  const wrap=new THREE.Group();wrap.add(g);return wrap; // a váltási animáció a wrap méretét állítja, a g saját méretét nem írja felül
+}
+
+function renderInfo(el){
+  const info=$('info'),iSym=$('iSym'),iRows=$('iRows');
+  if(!el){info.hidden=true;return}
+  const N=Math.max(el.a,el.z)-el.z,m=el.mass.replace('.',',');
+  iSym.innerHTML=`<b>${el.sym}</b><span>${el.z}. elem · ${catOf(el.z)}</span>`;
+  const rows=[
+    ['Atomtömeg',m+(isRad(el.z)?' (radioaktív)':'')],
+    ['Elektronhéjak',shellsOf(el.z).join(' · ')],
+    ['Konfiguráció',confStr(el.z)],
+    ['Részecskék',`<span class="pr">${el.z} p⁺</span> · <span class="ne">≈${N} n</span> · <span class="el">${el.z} e⁻</span>`]
+  ];
+  iRows.innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  info.hidden=false;
+}
+let atomIdx=-1;
+function showAtom(el){
+  const m={n:cap(el.name),info:el,make(){return makeAtom(el)}};
+  if(atomIdx<0){models.push(m);atomIdx=models.length-1}else models[atomIdx]=m;
+  tScale=1;setModel(atomIdx);closeAtom();statEl.textContent='Atommodell: '+cap(el.name);
+}
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+function findEl(q){
+  q=q.trim();if(!q)return[];
+  if(/^\d+$/.test(q)){const n=+q;return n>=1&&n<=118?[EL[n-1]]:[]}
+  const nq=norm(q),lq=q.toLowerCase();
+  const ex=EL.filter(e=>e.sym.toLowerCase()===lq);
+  const pre=EL.filter(e=>!ex.includes(e)&&norm(e.name).startsWith(nq));
+  const sub=EL.filter(e=>!ex.includes(e)&&!pre.includes(e)&&(norm(e.name).includes(nq)||e.sym.toLowerCase().startsWith(lq)));
+  return[...ex,...pre,...sub].slice(0,6);
+}
+const panel=$('atomPanel'),aIn=$('atomIn'),sugg=$('sugg');
+const QUICK=[1,2,6,8,11,26,29,79,92];
+function renderSugg(){
+  const q=aIn.value,list=q.trim()?findEl(q):QUICK.map(z=>EL[z-1]);
+  sugg.innerHTML=list.length?list.map(e=>`<button data-z="${e.z}">${e.z} · ${e.sym} · ${e.name}</button>`).join(''):'<div class="none">Nincs ilyen elem. Próbáld vegyjellel (Fe), névvel (vas) vagy rendszámmal (26).</div>';
+}
+function openAtom(){panel.hidden=false;$('bAtom').classList.add('on');aIn.value='';renderSugg();setTimeout(()=>aIn.focus(),50)}
+function closeAtom(){panel.hidden=true;$('bAtom').classList.remove('on');aIn.blur()}
+$('bAtom').onclick=()=>panel.hidden?openAtom():closeAtom();
+aIn.addEventListener('input',renderSugg);
+aIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=findEl(aIn.value);if(r.length)showAtom(r[0])}else if(e.key==='Escape')closeAtom()});
+sugg.addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(b)showAtom(EL[+b.dataset.z-1])});
 
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
