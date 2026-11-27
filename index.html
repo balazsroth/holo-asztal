@@ -94,7 +94,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="row"><input id="remCode" inputmode="numeric" maxlength="5" placeholder="5 jegyű kód" autocomplete="off" aria-label="Párosító kód"><button id="remGo">Csatlakozás</button></div>
   <div id="remStat">Nincs kapcsolat</div>
   <div class="row big"><button id="remPrev">‹ Előző</button><button id="remNext">Következő ›</button></div>
-  <p class="hint">Kézzel: csippents, és húzd gyorsan oldalra. Balra húzva előre lapoz, jobbra vissza.</p>
+  <p class="hint">Kézzel: <b>két gyors csippentés</b> előre lapoz, <b>ököl</b> vissza.</p>
 </div>
 <div id="colPanel" hidden>
   <div class="ttl">Hologram színe</div>
@@ -287,9 +287,13 @@ function onHands(r,hdt,now){
       h.x+=(tx-h.x)*al;h.y+=(ty-h.y)*al;
     }
     h.fist=a.tips<.95;
-    if(h.fist){h.pinch=false;if(h.fistT>=0)h.fistT+=hdt}else h.fistT=0;
+    if(h.fist){h.pinch=false;if(h.fistT>=0)h.fistT+=Math.min(hdt,.1)}else h.fistT=0;
     if(!h.fist){if(!h.pinch&&a.pd<.33&&a.tips>1.05){h.pinch=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}else if(h.pinch&&a.pd>.5)h.pinch=false}
-    if(h.fistT>.45&&cool<=0&&!remoteOn){setModel(ci+1);cool=1.4;h.fistT=-1}
+    if(remoteOn){
+      // távirányító: dupla csippentés = előre, ököl = vissza
+      if(h.pinch&&!h.was){if(h.lp&&now-h.lp<650){slide('next');h.lp=0}else h.lp=now}
+      if(h.fistT>.35&&cool<=0){slide('prev');cool=.9;h.fistT=-1}
+    }else if(h.fistT>.45&&cool<=0){setModel(ci+1);cool=1.4;h.fistT=-1}
     h.L=L;
   });
   for(const k of[...st.keys()])if(!seen.has(k))st.delete(k);
@@ -305,9 +309,7 @@ function onHands(r,hdt,now){
     if(g.length==1){const h=g[0];
       if(remoteOn){
         // távirányító módban a csippentett kéz oldalra húzása lapoz, forgatás helyett
-        if(!h.was){h.sx=h.x;h.fired=false}
-        else if(!h.fired&&Math.abs(h.x-h.sx)>.14){slide(h.x<h.sx?'next':'prev');h.fired=true}
-        statEl.textContent=h.fired?'Engedd el, aztán lapozhatsz újra':'Húzd oldalra a lapozáshoz';
+        statEl.textContent=h.lp?'Még egy csippentés: előre':'Dupla csippentés: előre · ököl: vissza';
       }else{
       if(h.was){const rx=(h.x-h.ox)*GAIN,ry=(h.y-h.oy)*GAIN*innerHeight/innerWidth;pendX+=rx;pendY+=ry;
         if(hdt>0){vx=clamp(rx/hdt,-12,12);vy=clamp(ry/hdt,-12,12)}}
