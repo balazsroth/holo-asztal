@@ -17,6 +17,7 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
 - 5 beépített hologram: Ív-reaktor, Bolygó, DNS-spirál, Kristály, Hiperkocka
 - **Atommodell:** beírsz egy elemet (vegyjel, magyar név vagy rendszám), és megjelenik a Bohr-féle atommodellje: protonok és neutronok a magban, elektronok a héjakon, mellette rendszám, atomtömeg, kategória, elektronhéjak és pontos elektronkonfiguráció. Mind a 118 elem benne van.
 - **Saját modell:** GLB, OBJ vagy STL fájl betöltése, automatikus középre igazítással és méretezéssel
+- **Színek:** 6 téma (Cián, Iron Man, Mátrix, Plazma, Láva, Jég) vagy saját szín, a választás megmarad
 - Kamera-előnézet a kézfelismerés ellenőrzéséhez, tükrözés kapcsoló
 - A képernyő nem alszik el használat közben
 

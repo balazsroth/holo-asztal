@@ -11,28 +11,28 @@
    PICTURE: lebegő 3D hologram fénysugárban, projektorgyűrű alatta
    COLOUR and TYPE: mélyfekete alap, cián fény, magenta kiemelés
    LAYOUT: teljes képernyős jelenet, felül név, alul gombok */
-:root{--c:#41f0ff;--c2:#ff4fd8;--bg:#02060b}
+:root{--c:#41f0ff;--c2:#ff4fd8;--c3:#9dff6a;--bg:#02060b}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%;background:var(--bg);color:#d8fbff;font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
-.scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(65,240,255,.045) 0 1px,transparent 1px 3px);animation:fl 5s infinite}
+.scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--c) 4%,transparent) 0 1px,transparent 1px 3px);animation:fl 5s infinite}
 @keyframes fl{0%,100%{opacity:.9}48%{opacity:.55}50%{opacity:1}}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.8))}
 #hud{position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;pointer-events:none}
 #name{font-weight:700;font-size:22px;color:var(--c);text-shadow:0 0 14px var(--c)}
 #stat{font-size:13px;opacity:.85;margin-top:2px}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-button{font:600 14px system-ui,-apple-system,sans-serif;color:var(--c);background:rgba(65,240,255,.08);border:1px solid rgba(65,240,255,.45);border-radius:999px;padding:0 16px;min-height:44px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
-button.on{background:rgba(65,240,255,.25)}
+button{font:600 14px system-ui,-apple-system,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 16px;min-height:44px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+button.on{background:color-mix(in srgb,var(--c) 25%,transparent)}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#prev{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:128px;aspect-ratio:4/3;border:1px solid rgba(65,240,255,.5);border-radius:10px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .25s;background:#000}
+#prev{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:128px;aspect-ratio:4/3;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .25s;background:#000}
 #prev.show{opacity:1}
 #prev video,#prev canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mir{transform:scaleX(-1)}
 .cur{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid var(--c);border-radius:50%;box-shadow:0 0 16px var(--c),inset 0 0 10px var(--c);pointer-events:none;opacity:0;transition:opacity .2s,width .15s,height .15s,margin .15s,border-color .15s,box-shadow .15s}
 .cur.grab{width:26px;height:26px;margin:-13px 0 0 -13px;border-color:var(--c2);box-shadow:0 0 22px var(--c2);background:rgba(255,79,216,.3)}
-.cur.fist{border-style:dashed;border-color:#9dff6a;box-shadow:0 0 22px #9dff6a}
-#info{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 66px);width:min(290px,calc(100vw - 24px));padding:10px 12px;border:1px solid rgba(65,240,255,.35);border-radius:14px;background:rgba(2,12,18,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+.cur.fist{border-style:dashed;border-color:var(--c3);box-shadow:0 0 22px var(--c3)}
+#info{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 66px);width:min(290px,calc(100vw - 24px));padding:10px 12px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:14px;background:rgba(2,12,18,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
 #info[hidden],#atomPanel[hidden]{display:none}
 #iSym{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
 #iSym b{font-size:30px;line-height:1;color:var(--c);text-shadow:0 0 12px var(--c)}
@@ -40,13 +40,22 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #iRows{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13px}
 @media(max-height:760px){#iRows dt:nth-of-type(1),#iRows dd:nth-of-type(1){display:none}}
 #iRows dt{opacity:.65}#iRows dd{margin:0;font-variant-numeric:tabular-nums}
-.pr{color:var(--c2)}.ne{color:var(--c)}.el{color:#9dff6a}
-#atomPanel{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:12px;border:1px solid rgba(65,240,255,.45);border-radius:16px;background:rgba(2,12,18,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
-#atomIn{width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:rgba(65,240,255,.08);border:1px solid rgba(65,240,255,.5);border-radius:10px;padding:0 12px;min-height:46px;user-select:text;-webkit-user-select:text}
+.pr{color:var(--c2)}.ne{color:var(--c)}.el{color:var(--c3)}
+#atomPanel{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#atomIn{width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;padding:0 12px;min-height:46px;user-select:text;-webkit-user-select:text}
 #atomIn:focus{outline:2px solid var(--c);outline-offset:1px}
 #sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #sugg button{min-height:40px;padding:0 12px;font-size:14px}
 #sugg .none{font-size:13px;opacity:.7;padding:6px 2px}
+#colPanel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);width:min(380px,calc(100vw - 24px));padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#colPanel[hidden]{display:none}
+#colPanel .ttl{font-weight:700;margin-bottom:10px}
+#sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sw button{display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:12px;font-size:13px;color:#e8fdff;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
+#sw button.on{border-color:#fff;background:rgba(255,255,255,.12)}
+#sw i{flex:none;width:22px;height:22px;border-radius:50%}
+.own{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:14px}
+.own input{width:56px;height:40px;border:0;padding:0;background:none;border-radius:8px}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0a3540,#02060b 70%);z-index:5;overflow:auto;touch-action:auto}
 #start .box{max-width:420px}
 #start h1{font-size:44px;line-height:1.05;color:var(--c);text-shadow:0 0 20px var(--c);margin-bottom:12px;text-align:center}
@@ -66,6 +75,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="hud"><div id="name">Holo Asztal</div><div id="stat">Indításra vár</div></div>
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
 <div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
+<div id="colPanel" hidden>
+  <div class="ttl">Hologram színe</div>
+  <div id="sw"></div>
+  <label class="own">Saját szín <input id="colIn" type="color" value="#41f0ff"></label>
+</div>
 <div id="atomPanel" hidden>
   <input id="atomIn" type="text" placeholder="Elem: pl. Fe, vas vagy 26" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Kémiai elem">
   <div id="sugg"></div>
@@ -77,6 +91,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <button id="bMir" class="on">Tükrözés</button>
   <button id="bAtom">Atom</button>
   <button id="bLoad">Saját modell</button>
+  <button id="bCol">Szín</button>
   <input id="fileIn" type="file" accept=".glb,.gltf,.obj,.stl" hidden>
 </div>
 <div id="start"><div class="box">
@@ -101,6 +116,8 @@ const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const $=id=>document.getElementById(id);
 const nameEl=$('name'),statEl=$('stat'),vid=$('vid'),pc=$('pc'),pctx=pc.getContext('2d'),curs=[$('c0'),$('c1')];
 const C1=0x41f0ff,C2=0xff4fd8,C3=0x9dff6a;
+let TH=null;const SLOT={[C1]:'c1',[C2]:'c2',[C3]:'c3'};
+const themed=col=>new THREE.Color(TH?(TH[SLOT[col]]||TH.c1):col);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- jelenet ---------- */
@@ -118,7 +135,7 @@ const matCache=new Map(),lineCache=new Map();
 function fres(col,solid=false){
   const key=col+(solid?'s':'');
   if(matCache.has(key))return matCache.get(key);
-  const m=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(col)},t:U.t,boost:U.boost,op:{value:solid?1:0}},
+  const m=new THREE.ShaderMaterial({uniforms:{c:{value:themed(col)},t:U.t,boost:U.boost,op:{value:solid?1:0}},
     vertexShader:`varying vec3 n;varying vec3 v;varying float y;void main(){vec4 p=vec4(position,1.);vec3 nn=normal;
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;
@@ -131,10 +148,11 @@ vec3 col=op>.5?c*(.3+f*1.3+boost)*(.88+.12*s):c*(f*1.5+.05+boost)*s;gl_FragColor
 }
 function lm(col,op=.6){
   const k=col+'_'+op;if(lineCache.has(k))return lineCache.get(k);
-  const m=new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
+  const m=new THREE.LineBasicMaterial({color:themed(col),transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
   lineCache.set(k,m);return m;
 }
-const ptsMat=c=>new THREE.PointsMaterial({color:c,size:.04,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
+const ptsCache=new Map();
+const ptsMat=c=>{if(!ptsCache.has(c))ptsCache.set(c,new THREE.PointsMaterial({color:themed(c),size:.04,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));return ptsCache.get(c)};
 function holo(geo,col=C1,o={}){
   const g=new THREE.Group();g.add(new THREE.Mesh(geo,fres(col)));
   if(o.wire)g.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo),lm(col,.35)));
@@ -197,11 +215,12 @@ const models=[
 
 /* projektor alap, fénysugár, por */
 const base=new THREE.Group();base.position.y=-1.75;S.add(base);
-for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.55+i*.45,.58+i*.45,128),new THREE.MeshBasicMaterial({color:i==1?C2:C1,transparent:true,opacity:.55-i*.11,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;base.add(r)}
+const baseRings=[];
+for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.55+i*.45,.58+i*.45,128),new THREE.MeshBasicMaterial({color:i==1?C2:C1,transparent:true,opacity:.55-i*.11,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;base.add(r);baseRings.push([r,i==1?C2:C1])}
 const grid=new THREE.PolarGridHelper(2.3,16,5,64,0x16707f,0x0b3a44);base.add(grid);
-const beamM=new THREE.ShaderMaterial({uniforms:{t:U.t},
+const beamM=new THREE.ShaderMaterial({uniforms:{t:U.t,col:{value:new THREE.Color(C1)}},
   vertexShader:`varying float h;void main(){h=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float t;varying float h;void main(){float a=pow(1.-h,1.6)*.2*(.85+.15*sin(t*3.+h*24.));gl_FragColor=vec4(vec3(.25,.94,1.)*a,1.);}`,
+  fragmentShader:`uniform float t;uniform vec3 col;varying float h;void main(){float a=pow(1.-h,1.6)*.2*(.85+.15*sin(t*3.+h*24.));gl_FragColor=vec4(col*a,1.);}`,
   transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.7,.45,3.6,64,1,true),beamM);beam.position.y=1.8;base.add(beam);
 const PN=260,pp=new Float32Array(PN*3);
@@ -270,7 +289,7 @@ function onHands(r,hdt,now){
   hs.forEach(h=>h.was=h.pinch);
   curs.forEach((c,i)=>{const h=hs[i];if(!h){c.style.opacity=0;return}
     c.style.opacity=1;c.classList.toggle('grab',h.pinch);c.classList.toggle('fist',h.fist)});
-  if(showPrev){pctx.clearRect(0,0,160,120);hs.forEach(h=>{pctx.fillStyle=h.pinch?'#ff4fd8':'#41f0ff';h.L.forEach(p=>{pctx.beginPath();pctx.arc(p.x*160,p.y*120,2.2,0,7);pctx.fill()})})}
+  if(showPrev){pctx.clearRect(0,0,160,120);hs.forEach(h=>{pctx.fillStyle=h.pinch?TH.c2:TH.c1;h.L.forEach(p=>{pctx.beginPath();pctx.arc(p.x*160,p.y*120,2.2,0,7);pctx.fill()})})}
 }
 
 /* A kézfelismerés külön szálon fut (Web Worker), így nem fogja meg a rajzolást. */
@@ -510,6 +529,42 @@ $('bAtom').onclick=()=>panel.hidden?openAtom():closeAtom();
 aIn.addEventListener('input',renderSugg);
 aIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=findEl(aIn.value);if(r.length)showAtom(r[0])}else if(e.key==='Escape')closeAtom()});
 sugg.addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(b)showAtom(EL[+b.dataset.z-1])});
+
+/* ---------- színek ---------- */
+const THEMES=[
+  {n:'Cián',c1:'#41f0ff',c2:'#ff4fd8',c3:'#9dff6a'},
+  {n:'Iron Man',c1:'#ffb21e',c2:'#ff3b2f',c3:'#fff1a8'},
+  {n:'Mátrix',c1:'#3dff7a',c2:'#c6ff3d',c3:'#d9fff0'},
+  {n:'Plazma',c1:'#b06bff',c2:'#ff4fa3',c3:'#6bd8ff'},
+  {n:'Láva',c1:'#ff5a2a',c2:'#ffcc33',c3:'#ffa27a'},
+  {n:'Jég',c1:'#bfe9ff',c2:'#5b9dff',c3:'#ffffff'}
+];
+TH=THEMES[0];
+function fromMain(hex){ // saját színből két kísérőszín: a színkörön elforgatva
+  const c=new THREE.Color(hex),hsl={};c.getHSL(hsl);
+  const h2=new THREE.Color().setHSL((hsl.h+.42)%1,Math.max(.7,hsl.s),.6),h3=new THREE.Color().setHSL((hsl.h+.25)%1,Math.max(.6,hsl.s),.68);
+  return{n:'Saját',c1:hex,c2:'#'+h2.getHexString(),c3:'#'+h3.getHexString()};
+}
+function applyTheme(t){
+  TH=t;const col=k=>new THREE.Color(t[SLOT[k]]||t.c1);
+  for(const [key,m] of matCache)m.uniforms.c.value.copy(col(parseInt(key)));
+  for(const [key,m] of lineCache)m.color.copy(col(parseInt(key)));
+  for(const [key,m] of ptsCache)m.color.copy(col(key));
+  baseRings.forEach(([r,k])=>r.material.color.copy(col(k)));
+  beamM.uniforms.col.value.copy(new THREE.Color(t.c1)).multiplyScalar(.8);
+  dust.material.color.set(t.c1);
+  grid.material.vertexColors=false;grid.material.color.copy(new THREE.Color(t.c1).multiplyScalar(.32));grid.material.needsUpdate=true;
+  const st=document.documentElement.style;st.setProperty('--c',t.c1);st.setProperty('--c2',t.c2);st.setProperty('--c3',t.c3);
+  document.querySelector('meta[name=theme-color]').content='#02060b';
+  $('colIn').value=t.c1;
+  document.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.n===t.n));
+  try{localStorage.setItem('holo-theme',JSON.stringify(t))}catch(e){}
+}
+$('sw').innerHTML=THEMES.map(t=>`<button data-n="${t.n}"><i style="background:radial-gradient(circle at 35% 35%,${t.c3},${t.c1} 55%,${t.c2})"></i>${t.n}</button>`).join('');
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyTheme(THEMES.find(t=>t.n===b.dataset.n))});
+$('colIn').addEventListener('input',e=>applyTheme(fromMain(e.target.value)));
+$('bCol').onclick=e=>{const p=$('colPanel');p.hidden=!p.hidden;e.currentTarget.classList.toggle('on',!p.hidden)};
+try{const sv=JSON.parse(localStorage.getItem('holo-theme')||'null');if(sv&&sv.c1)applyTheme(sv)}catch(e){}
 
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
