@@ -524,7 +524,7 @@ function fpsTick(){
   if(camModeOn)$('cmStat').textContent=(hsNow.length?hsNow.length+' kéz'+(hsNow.some(h=>h.pinch)?' · csippentés':hsNow.some(h=>h.fist)?' · ököl':''):'nem látok kezet')+' · '+txt+(linkOut?' · küldés: '+fm(Math.min(detFps,20),0)+'/s':'');
   const ci_=$('camFps');if(ci_)ci_.textContent=txt;
 }
-let detMode='nincs elindítva',bmOpt=true,detN=0,detFps=0,detT=0;
+let lastMainDet=0,detMode='nincs elindítva',bmOpt=true,detN=0,detFps=0,detT=0;
 function pumpDetect(now){
   if(now-detT>1000){detFps=detN*1000/(now-detT||1);detN=0;detT=now;fpsTick()}
   if(vid.readyState<2||vid.currentTime===lastVT)return;
@@ -535,6 +535,8 @@ function pumpDetect(now){
     const post=bmp=>worker.postMessage({type:'frame',bmp,ts:performance.now()},[bmp]);
     (bmOpt?createImageBitmap(vid,opt):createImageBitmap(vid)).then(post).catch(()=>{if(bmOpt){bmOpt=false;createImageBitmap(vid).then(post).catch(()=>{wBusy=false})}else wBusy=false});
   }else if(det){
+    // fő szálon a felismerés a rajzolástól veszi el az időt: legfeljebb kb. 20-szor másodpercenként
+    if(now-lastMainDet<48)return;lastMainDet=now;
     lastVT=vid.currentTime;const hdt=lastDet?(now-lastDet)/1000:0;lastDet=now;
     try{const rr=det.detectForVideo(vid,now);detN++;onHands(rr,hdt,now);sendHands(rr)}catch(e){console.error(e)}
   }
@@ -1430,7 +1432,7 @@ let camStream=null,camFacing='user',camDevice=null,flipY=false,feedRaw=false,cam
 const WIDE_RE=/ultra|wide|uw|0[.,]5|széles/i;
 async function openCamera(o={}){
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  const v={width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}};
+  const v={width:{ideal:480},height:{ideal:360},frameRate:{ideal:30,max:30}};
   if(o.deviceId)v.deviceId={exact:o.deviceId};else v.facingMode=o.facing||camFacing;
   camStream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
   vid.srcObject=camStream;await vid.play();lastVT=-1;
