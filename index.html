@@ -33,7 +33,7 @@ html,body{height:100%;background:var(--bg);color:#d8fbff;font:15px/1.45 var(--fb
 .ib{width:46px;height:46px;min-height:46px;padding:0;border-radius:15px;display:grid;place-items:center;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 8px 22px rgba(0,0,0,.4)}
 .ib svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ib.on{background:color-mix(in srgb,var(--c) 22%,rgba(3,12,18,.9));border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent)}
-#adj{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 110px);transform:translateX(-50%);z-index:3;width:min(330px,calc(100vw - 24px));padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 35%,transparent);text-align:center;pointer-events:none}
+#adj{position:fixed;left:50%;top:calc(var(--hudB,106px) + 10px);transform:translateX(-50%);z-index:3;width:min(330px,calc(100vw - 24px));padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 35%,transparent);text-align:center;pointer-events:none}
 #adj[hidden]{display:none}
 .adj-top{display:flex;justify-content:center;gap:8px;align-items:baseline}
 .adj-top span{font-size:12px;opacity:.6}.adj-top b{font:700 16px var(--fh)}
@@ -70,7 +70,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cur{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid var(--c);border-radius:50%;box-shadow:0 0 16px var(--c),inset 0 0 10px var(--c);pointer-events:none;opacity:0;transition:opacity .2s,width .15s,height .15s,margin .15s,border-color .15s,box-shadow .15s}
 .cur.grab{width:26px;height:26px;margin:-13px 0 0 -13px;border-color:var(--c2);box-shadow:0 0 22px var(--c2);background:rgba(255,79,216,.3)}
 .cur.fist{border-style:dashed;border-color:var(--c3);box-shadow:0 0 22px var(--c3)}
-#info{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 106px);width:min(290px,calc(100vw - 24px));padding:10px 12px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:14px;background:rgba(2,12,18,.82);pointer-events:none}
+#info{position:fixed;left:10px;top:calc(var(--hudB,106px) + 10px);width:min(290px,calc(100vw - 24px));padding:10px 12px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:14px;background:rgba(2,12,18,.82);pointer-events:none}
 #info[hidden],#atomPanel[hidden]{display:none}
 #iSym{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
 #iSym b{font-size:30px;line-height:1;color:var(--c);text-shadow:0 0 12px var(--c)}
@@ -79,7 +79,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-height:760px){#iRows dt:nth-of-type(1),#iRows dd:nth-of-type(1){display:none}}
 #iRows dt{opacity:.65}#iRows dd{margin:0;font-variant-numeric:tabular-nums}
 .pr{color:var(--c2)}.ne{color:var(--c)}.el{color:var(--c3)}
-#atomPanel{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 106px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#atomPanel{position:fixed;left:50%;top:calc(var(--hudB,106px) + 10px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
 #atomIn{width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;padding:0 12px;min-height:46px;user-select:text;-webkit-user-select:text}
 #atomIn:focus{outline:2px solid var(--c);outline-offset:1px}
 #sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -1736,6 +1736,9 @@ $('bPrev').onclick=togglePrev;
 $('bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){statEl.textContent='A teljes képernyőt ez a böngésző nem engedi'}};
 document.addEventListener('fullscreenchange',()=>$('bFull').classList.toggle('on',!!document.fullscreenElement));
 if(!document.documentElement.requestFullscreen)$('bFull').hidden=true;
+// a fejléc-kártya magassága változhat (fps-sor, hosszú név): ami alatta van, mindig az alja alá kerül
+{const hc=document.querySelector('.hud-card'),setB=()=>document.documentElement.style.setProperty('--hudB',Math.round(hc.getBoundingClientRect().bottom)+'px');
+ new ResizeObserver(setB).observe(hc);addEventListener('resize',setB);setB()}
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
 
