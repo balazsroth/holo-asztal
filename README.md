@@ -17,7 +17,7 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
 - 5 beépített hologram: Ív-reaktor, Bolygó, DNS-spirál, Kristály, Hiperkocka
 - **Atommodell:** beírsz egy elemet (vegyjel, magyar név vagy rendszám), és megjelenik a Bohr-féle atommodellje: protonok és neutronok a magban, elektronok a héjakon, mellette rendszám, atomtömeg, kategória, elektronhéjak és pontos elektronkonfiguráció. Mind a 118 elem benne van.
 - **Molekula-építő:** atomokat adsz hozzá és kötsz össze (egyes, kettős, hármas kötés), a molekula a VSEPR-modell szerint magától felveszi a térbeli alakját. Kiírja a képletet, a nevet (ha ismert), a moláris tömeget, a vegyértékhibákat, a kijelölt atom alakját és a kötésszöget. Kész molekulák: víz, szén-dioxid, metán, ammónia, etén, etanol, kénsav, benzol, glükóz.
-- **Fizika labor:** 13 kísérlet, teljes képernyős kártyás választóval és kereséssel. Mindegyikben csúszkákkal, vagy kézzel (dupla csippentés kiválaszt, csippentve húzva állít, ököl: kész) állíthatod az értékeket (a gravitációnál Föld, Hold, Mars és Jupiter gyorsgombbal), élőben látod a mérési adatokat és a grafikont:
+- **Fizika labor:** 13 kísérlet, teljes képernyős kártyás választóval és kereséssel. Mindegyikben csúszkákkal állíthatod az értékeket (dupla csippentéssel megállíthatod és továbbindíthatod az időt) (a gravitációnál Föld, Hold, Mars és Jupiter gyorsgombbal), élőben látod a mérési adatokat és a grafikont:
   - Hajítás: ferde (szög, dobóerő, tömeg, gravitáció), vízszintes (toronyból), függőleges (feldobás). A kezdősebesség a dobóerőből jön: v₀ = F·Δt / m, Δt = 0,1 s
   - Mozgás: erő és gyorsulás (Newton II. súrlódással), inga (pontos megoldás), lejtő erőnyilakkal
   - Gravitáció: bolygópálya Kepler-törvényekkel
