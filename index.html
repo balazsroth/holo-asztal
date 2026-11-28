@@ -158,7 +158,10 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
 .lab2 select{flex:1;min-width:0;min-height:42px;font:15px system-ui,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,#02101a);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:10px;padding:0 10px}
 .wide{display:block;width:100%;margin:4px 0 8px;min-height:46px;font-size:15px;background:color-mix(in srgb,var(--c) 16%,transparent)}
 #dispCode{flex:1;min-width:0;font:600 20px system-ui,sans-serif;letter-spacing:.2em;text-align:center;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;min-height:46px;user-select:text;-webkit-user-select:text}
-#camMode{position:fixed;inset:0;z-index:7;background:#000}
+#camMode{position:fixed;inset:0;z-index:8;background:transparent}
+body.cam-mode #prev{left:0;top:0;right:0;bottom:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;opacity:1;z-index:7;transition:none}
+body.cam-mode #pc{display:none}
+body.cam-mode #gl{visibility:hidden}
 #camMode[hidden]{display:none}
 #cmCanvas{position:absolute;inset:0;width:100%;height:100%}
 .cm-top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;background:linear-gradient(#000c,transparent);display:flex;flex-direction:column;gap:2px}
@@ -236,6 +239,7 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
   <button id="camWide" class="wide">Széles látószög (0,5×)</button>
   <div id="zoomRow" class="prm2" hidden><div class="ph"><span>Zoom</span><output id="zoomOut">1,0×</output></div><div class="pr"><input type="range" id="zoomIn" min="1" max="2" step="0.1" value="1" aria-label="Zoom"></div></div>
   <div class="row"><button id="camMirX" class="on">Tükrözés ↔</button><button id="camMirY">Tükrözés ↕</button><button id="camPrev">Előnézet</button></div>
+  <p id="camFps" class="hint" style="color:var(--c)"></p>
   <p id="camInfo" class="hint"></p>
   <div class="ttl" style="margin-top:12px">Másik kijelző</div>
   <p class="hint">A másik eszközön (laptop, tévé) nyisd meg az oldalt, válaszd a „Kijelzőként” indítást, és írd be ide az ott látható kódot. Ez a telefon ekkor csak kameraként működik.</p>
@@ -489,7 +493,7 @@ onmessage=async function(e){var d=e.data;
  if(d.type==='init'){try{importScripts(d.mp+'/vision_bundle.cjs');var m=module.exports;
    var fs=await m.FilesetResolver.forVisionTasks(d.mp+'/wasm');
    var opt=function(g){return{baseOptions:{modelAssetPath:d.model,delegate:g},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5}};
-   try{det=await m.HandLandmarker.createFromOptions(fs,opt('GPU'))}catch(x){det=await m.HandLandmarker.createFromOptions(fs,opt('CPU'))}
+   det=await m.HandLandmarker.createFromOptions(fs,opt('GPU'));
    postMessage({type:'ready'})}catch(x){postMessage({type:'error',msg:String((x&&x.message)||x)})}}
  else if(d.type==='frame'){var out={type:'res',landmarks:[],handednesses:[]};
    try{var r=det.detectForVideo(d.bmp,d.ts);out.landmarks=r.landmarks;out.handednesses=r.handednesses}catch(x){out.err=String(x)}
@@ -503,7 +507,7 @@ function initWorker(){
       if(d.type==='ready'){clearTimeout(to);res(w)}
       else if(d.type==='error'){clearTimeout(to);w.terminate();rej(new Error(d.msg))}
       else if(d.type==='res'){wBusy=false;const now=performance.now(),hdt=lastDet?(now-lastDet)/1000:0;lastDet=now;
-        if(d.err)console.warn(d.err);try{onHands(d,hdt,now);sendHands(d)}catch(x){console.error(x)}}};
+        if(d.err)console.warn(d.err);detN++;try{onHands(d,hdt,now);sendHands(d)}catch(x){console.error(x)}}};
     w.onerror=e=>{clearTimeout(to);w.terminate();rej(new Error(e.message||'worker error'))};
     w.postMessage({type:'init',mp:MP,model:MODEL});
   });
@@ -512,17 +516,27 @@ async function initMain(){
   const {FilesetResolver,HandLandmarker}=await import(MP+'/vision_bundle.mjs');
   const fs=await FilesetResolver.forVisionTasks(MP+'/wasm');
   const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
-  try{det=await HandLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){det=await HandLandmarker.createFromOptions(fs,opt('CPU'))}
+  try{det=await HandLandmarker.createFromOptions(fs,opt('GPU'));detMode='GPU, fő szálon'}catch(e){det=await HandLandmarker.createFromOptions(fs,opt('CPU'));detMode='CPU (lassú)'}
 }
+let rxN=0,rxFps=0,rxT=0;
+function fpsTick(){
+  const txt='Felismerés: '+fm(detFps,0)+' fps · '+detMode;
+  if(camModeOn)$('cmStat').textContent=(hsNow.length?hsNow.length+' kéz'+(hsNow.some(h=>h.pinch)?' · csippentés':hsNow.some(h=>h.fist)?' · ököl':''):'nem látok kezet')+' · '+txt+(linkOut?' · küldés: '+fm(Math.min(detFps,20),0)+'/s':'');
+  const ci_=$('camFps');if(ci_)ci_.textContent=txt;
+}
+let detMode='nincs elindítva',bmOpt=true,detN=0,detFps=0,detT=0;
 function pumpDetect(now){
+  if(now-detT>1000){detFps=detN*1000/(now-detT||1);detN=0;detT=now;fpsTick()}
   if(vid.readyState<2||vid.currentTime===lastVT)return;
   if(wReady){
     if(wBusy)return;
     lastVT=vid.currentTime;wBusy=true;
-    createImageBitmap(vid).then(bmp=>worker.postMessage({type:'frame',bmp,ts:performance.now()},[bmp])).catch(()=>{wBusy=false});
+    const vw=vid.videoWidth||640,vh=vid.videoHeight||480,sc=Math.min(1,384/Math.max(vw,vh)),opt={resizeWidth:Math.round(vw*sc),resizeHeight:Math.round(vh*sc),resizeQuality:'low'};
+    const post=bmp=>worker.postMessage({type:'frame',bmp,ts:performance.now()},[bmp]);
+    (bmOpt?createImageBitmap(vid,opt):createImageBitmap(vid)).then(post).catch(()=>{if(bmOpt){bmOpt=false;createImageBitmap(vid).then(post).catch(()=>{wBusy=false})}else wBusy=false});
   }else if(det){
     lastVT=vid.currentTime;const hdt=lastDet?(now-lastDet)/1000:0;lastDet=now;
-    try{const rr=det.detectForVideo(vid,now);onHands(rr,hdt,now);sendHands(rr)}catch(e){console.error(e)}
+    try{const rr=det.detectForVideo(vid,now);detN++;onHands(rr,hdt,now);sendHands(rr)}catch(e){console.error(e)}
   }
 }
 
@@ -532,7 +546,7 @@ async function startCam(facing='user'){
     if(!window.isSecureContext||!navigator.mediaDevices)throw new Error('Ez a megnyitás nem biztonságos (nem https), ezért a böngésző kérdés nélkül tiltja a kamerát. Nyisd meg https linkről.');
     if(window.self!==window.top)throw new Error('Az oldal egy előnézeti keretben fut, ami tiltja a kamerát. Nyisd meg külön, a böngészőben.');
     await openCamera({facing});
-    try{worker=await initWorker();wReady=true}
+    try{worker=await initWorker();wReady=true;detMode='GPU, külön szálon'}
     catch(e){console.warn('Worker nem indult, fő szálon fut:',e);await initMain()}
     $('start').remove();statEl.textContent=facing==='user'?'Tartsd a kezed a telefon fölé':'Tartsd a kezed a hátlapi kamera elé';
   }catch(e){
@@ -1416,7 +1430,7 @@ let camStream=null,camFacing='user',camDevice=null,flipY=false,feedRaw=false,cam
 const WIDE_RE=/ultra|wide|uw|0[.,]5|széles/i;
 async function openCamera(o={}){
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  const v={width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}};
+  const v={width:{ideal:640},height:{ideal:480},frameRate:{ideal:30,max:30}};
   if(o.deviceId)v.deviceId={exact:o.deviceId};else v.facingMode=o.facing||camFacing;
   camStream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
   vid.srcObject=camStream;await vid.play();lastVT=-1;
@@ -1506,17 +1520,16 @@ function camMode(on){
 $('cmStop').onclick=()=>linkStop();
 $('dispGo').onclick=()=>dCh?linkStop():linkConnect();
 try{$('dispCode').value=localStorage.getItem('holo-disp-code')||''}catch(e){}
+let cmT=0;
 function drawCamMode(){
-  const c=$('cmCanvas'),dpr=Math.min(devicePixelRatio,1.5),W=innerWidth,H=innerHeight;
-  if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
-  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
+  const now=performance.now();if(now-cmT<33)return;cmT=now;
+  const c=$('cmCanvas'),W=innerWidth,H=innerHeight;
+  if(c.width!==W){c.width=W;c.height=H}
+  const x=c.getContext('2d');x.clearRect(0,0,W,H);
   const vw=vid.videoWidth||4,vh=vid.videoHeight||3,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s,ox=(W-dw)/2,oy=(H-dh)/2;
   x.save();x.translate(W/2,H/2);x.scale(flipX?-1:1,flipY?-1:1);x.translate(-W/2,-H/2);
-  x.globalAlpha=.75;if(vid.readyState>=2)x.drawImage(vid,ox,oy,dw,dh);x.globalAlpha=1;
-  hsNow.forEach(h=>{if(!h.L)return;x.fillStyle=h.pinch?TH.c2:h.fist?TH.c3:TH.c1;x.shadowColor=x.fillStyle;x.shadowBlur=10;
-    h.L.forEach(p=>{if(!p)return;x.beginPath();x.arc(ox+p.x*dw,oy+p.y*dh,5,0,7);x.fill()})});
+  hsNow.forEach(h=>{if(!h.L)return;x.fillStyle=h.pinch?TH.c2:h.fist?TH.c3:TH.c1;h.L.forEach(p=>{if(!p)return;x.beginPath();x.arc(ox+p.x*dw,oy+p.y*dh,6,0,7);x.fill()})});
   x.restore();
-  $('cmStat').textContent=(hsNow.length?hsNow.length+' kéz'+(hsNow.some(h=>h.pinch)?' · csippentés':hsNow.some(h=>h.fist)?' · ököl':''):'nem látok kezet')+' · küldés a kijelzőre';
 }
 // kijelző oldal: a telefon kamerájának adatait fogadja
 async function startDisplay(){
@@ -1533,7 +1546,8 @@ async function startDisplay(){
   }catch(e){console.error(e);$('dcHint').textContent='Hiba: '+e.message}
 }
 function feedHands(h){
-  const now=performance.now(),hdt=lastFeed?Math.min((now-lastFeed)/1000,.2):0;lastFeed=now;feedClear=!h.length;
+  const now=performance.now();if(h.length||!feedClear)rxN++;if(now-rxT>1000){rxFps=rxN*1000/(now-rxT);rxN=0;rxT=now;$('dcBadge').textContent='Telefon kamera · '+fm(rxFps,0)+' fps'}
+  const hdt=lastFeed?Math.min((now-lastFeed)/1000,.2):0;lastFeed=now;feedClear=!h.length;
   const r={landmarks:[],handednesses:[]};
   h.forEach(a=>{const L=new Array(21);KEYPTS.forEach((k,i)=>L[k]={x:a[1+i*2],y:a[2+i*2],z:0});r.landmarks.push(L);r.handednesses.push([{categoryName:a[0]}])});
   feedRaw=true;try{onHands(r,hdt,now)}catch(e){console.error(e)}feedRaw=false;
@@ -1570,6 +1584,7 @@ function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;U.t.value+=dt;cool-=dt;
   U.boost.value=Math.max(0,U.boost.value-dt*1.5);
   pumpDetect(now);
+  if(camModeOn){drawCamMode();return}
   // a kéz okozta forgatást minden képkockán simán adagoljuk, nem ugrásokban
   if(pendX||pendY){const f=1-Math.exp(-dt*28);rotate(pendX*f,pendY*f);pendX-=pendX*f;pendY-=pendY*f;if(Math.abs(pendX)+Math.abs(pendY)<1e-4)pendX=pendY=0}
   curs.forEach((c,i)=>{const h=hsNow[i];if(!h||h.dx==null)return;const f=1-Math.exp(-dt*30);h.dx+=(h.x-h.dx)*f;h.dy+=(h.y-h.dy)*f;c.style.transform=`translate(${h.dx*innerWidth}px,${h.dy*innerHeight}px)`});
@@ -1596,7 +1611,7 @@ function loop(now){
   for(let i=0;i<PN;i++){let y=pp[i*3+1]+dt*.18;if(y>2.45)y=-1.75;pp[i*3+1]=y}
   pg.attributes.position.needsUpdate=true;
   if(dispMode&&!feedClear&&now-lastFeed>700)feedHands([]);
-  if(camModeOn)drawCamMode();else R.render(S,cam);
+  R.render(S,cam);
 }
 requestAnimationFrame(loop);
 }
