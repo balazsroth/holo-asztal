@@ -507,7 +507,7 @@ let pendX=0,pendY=0,hsNow=[];
 const st=new Map(),GAIN=9;
 const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function analyze(L){const s=D(L[0],L[9])||1e-3,f=[8,12,16,20].map(i=>D(L[i],L[0])/s);return{pd:D(L[4],L[8])/s,tips:(f[0]+f[1]+f[2]+f[3])/4,point:f[0]>1.5&&Math.max(f[1],f[2],f[3])<1.2,px:(L[4].x+L[8].x)/2,py:(L[4].y+L[8].y)/2}}
+function analyze(L){const s=D(L[0],L[9])||1e-3,f=[8,12,16,20].map(i=>D(L[i],L[0])/s);return{pd:D(L[4],L[8])/s,tips:(f[0]+f[1]+f[2]+f[3])/4,fmax:Math.max(...f),point:f[0]>1.35&&Math.max(f[1],f[2],f[3])<1.15,px:(L[4].x+L[8].x)/2,py:(L[4].y+L[8].y)/2}}
 
 function onHands(r,hdt,now){
   const seen=new Set();
@@ -522,7 +522,7 @@ function onHands(r,hdt,now){
       const sp=Math.hypot(tx-h.x,ty-h.y),al=clamp(.45+sp*12,.45,.95);
       h.x+=(tx-h.x)*al;h.y+=(ty-h.y)*al;
     }
-    h.fist=a.tips<.95;h.point=a.point&&!h.fist&&a.pd>.45;
+    h.fist=a.fmax<1.2&&a.tips<1.0;h.point=a.point&&!h.fist&&a.pd>.45;
     if(h.fist){h.pinch=false;if(h.fistT>=0)h.fistT+=Math.min(hdt,.1)}else h.fistT=0;
     if(!h.fist){if(!h.pinch&&a.pd<.33&&a.tips>1.05){h.pinch=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}else if(h.pinch&&a.pd>.5)h.pinch=false}
     if(remoteOn){
@@ -534,7 +534,7 @@ function onHands(r,hdt,now){
       const isPhy=models[ci]&&models[ci].phy;
       if(isPhy&&!adjOn&&h.pinch&&!h.was){if(h.lp2&&now-h.lp2<650){phyToggle();h.lp2=0}else h.lp2=now}
       // fizikában: mutatóujj fél másodpercig = következő érték kiválasztása
-      if(isPhy&&h.point){if(h.pointT>=0)h.pointT=(h.pointT||0)+Math.min(hdt,.1);if(h.pointT>.45){adjNext();h.pointT=-1}}else h.pointT=0;
+      if(isPhy&&h.point){if(!(h.pointT<0))h.pointT=(h.pointT||0)+Math.min(hdt,.1);if(h.pointT>.45){adjNext();h.pointT=-1}}else h.pointT=0;
       if(h.fistT>.45&&cool<=0){if(adjOn)adjExit();else setModel(ci+1);cool=1.4;h.fistT=-1}
     }
     h.L=L;
@@ -574,7 +574,7 @@ const WCODE=`var module={exports:{}},exports=module.exports,det=null;
 onmessage=async function(e){var d=e.data;
  if(d.type==='init'){try{importScripts(d.mp+'/vision_bundle.cjs');var m=module.exports;
    var fs=await m.FilesetResolver.forVisionTasks(d.mp+'/wasm');
-   var opt=function(g){return{baseOptions:{modelAssetPath:d.model,delegate:g},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5}};
+   var opt=function(g){return{baseOptions:{modelAssetPath:d.model,delegate:g},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.5}};
    det=await m.HandLandmarker.createFromOptions(fs,opt('GPU'));
    postMessage({type:'ready'})}catch(x){postMessage({type:'error',msg:String((x&&x.message)||x)})}}
  else if(d.type==='frame'){var out={type:'res',landmarks:[],handednesses:[]};
@@ -597,7 +597,7 @@ function initWorker(){
 async function initMain(){
   const {FilesetResolver,HandLandmarker}=await import(MP+'/vision_bundle.mjs');
   const fs=await FilesetResolver.forVisionTasks(MP+'/wasm');
-  const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+  const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.5});
   try{det=await HandLandmarker.createFromOptions(fs,opt('GPU'));detMode='GPU, fő szálon'}catch(e){det=await HandLandmarker.createFromOptions(fs,opt('CPU'));detMode='CPU (lassú)'}
 }
 let rxN=0,rxFps=0,rxT=0;
