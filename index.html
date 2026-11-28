@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#02060b">
 <title>Holo Asztal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -18,40 +20,57 @@
    PICTURE: lebegő 3D hologram fénysugárban, projektorgyűrű alatta
    COLOUR and TYPE: mélyfekete alap, cián fény, magenta kiemelés
    LAYOUT: teljes képernyős jelenet, felül név, alul gombok */
-:root{--c:#41f0ff;--c2:#ff4fd8;--c3:#9dff6a;--bg:#02060b}
+:root{--c:#41f0ff;--c2:#ff4fd8;--c3:#9dff6a;--bg:#02060b;--fh:'Exo 2',system-ui,-apple-system,sans-serif;--fb:'Inter',system-ui,-apple-system,sans-serif;--card:linear-gradient(180deg,rgba(8,26,38,.9),rgba(3,12,18,.86))}
 *{box-sizing:border-box;margin:0;min-width:0}
-html,body{height:100%;background:var(--bg);color:#d8fbff;font:15px/1.45 system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:var(--bg);color:#d8fbff;font:15px/1.45 var(--fb);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--c) 4%,transparent) 0 1px,transparent 1px 3px);animation:fl 5s infinite}
 @keyframes fl{0%,100%{opacity:.9}48%{opacity:.55}50%{opacity:1}}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.8))}
-#hud{position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;pointer-events:none}
-#name{font-weight:700;font-size:22px;color:var(--c);text-shadow:0 0 14px var(--c)}
-#stat{font-size:13px;opacity:.85;margin-top:2px}
-#fpsHud{font-size:12px;margin-top:3px;color:var(--c3);font-variant-numeric:tabular-nums}
+#hud{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
+.hud-card{pointer-events:auto;min-width:0;max-width:calc(100vw - 84px);padding:8px 12px 9px 8px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 26%,transparent);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.hud-act{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.ib{width:46px;height:46px;min-height:46px;padding:0;border-radius:15px;display:grid;place-items:center;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.ib svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ib.on{background:color-mix(in srgb,var(--c) 22%,rgba(3,12,18,.9));border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent)}
+#adj{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 110px);transform:translateX(-50%);z-index:3;width:min(330px,calc(100vw - 24px));padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 35%,transparent);text-align:center;pointer-events:none}
+#adj[hidden]{display:none}
+.adj-top{display:flex;justify-content:center;gap:8px;align-items:baseline}
+.adj-top span{font-size:12px;opacity:.6}.adj-top b{font:700 16px var(--fh)}
+#adjV{font:800 36px/1.1 var(--fh);color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 70%,transparent);margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.adj-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+.adj-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c));box-shadow:0 0 10px var(--c)}
+#adj p{font-size:12px;opacity:.65;margin-top:8px}
+#phyParams .prm2.adj{outline:1px solid var(--c);outline-offset:4px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,transparent)}
+.glow{position:fixed;left:50%;top:58%;width:120vmin;height:80vmin;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 10%,transparent),transparent);z-index:0}
+body.eco .glow{display:none}
+#name{font:700 21px/1.1 var(--fh);letter-spacing:.01em;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 70%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#stat{font-size:12.5px;opacity:.82;margin:3px 0 0 42px}
+#fpsHud{display:inline-block;font-size:11px;margin:5px 0 0 42px;padding:2px 8px;border-radius:999px;color:var(--c3);background:color-mix(in srgb,var(--c3) 12%,transparent);border:1px solid color-mix(in srgb,var(--c3) 30%,transparent);font-variant-numeric:tabular-nums;max-width:calc(100% - 42px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fpsHud:empty{display:none}
-#bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:22px;background:rgba(3,14,22,.88);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--c) 14%,transparent);width:min(460px,calc(100vw - 20px));z-index:3}
-.dk{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:16px;background:transparent;color:color-mix(in srgb,var(--c) 62%,#ffffff);font:600 11.5px system-ui,-apple-system,sans-serif;min-width:0}
+#bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--c) 14%,transparent);width:min(460px,calc(100vw - 20px));z-index:3}
+.dk{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:16px;background:transparent;color:color-mix(in srgb,var(--c) 62%,#ffffff);font:600 11.5px var(--fh);letter-spacing:.02em;min-width:0}
 .dk svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .dk.on{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,transparent)}
 .dk.on svg{filter:drop-shadow(0 0 5px var(--c))}
+.dk.on::after{content:'';position:absolute;bottom:3px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .dk:active{transform:scale(.94)}
 .tl{display:flex;align-items:center;gap:8px}
-.chev{pointer-events:auto;width:34px;min-height:34px;padding:0;font-size:22px;line-height:1;border-radius:10px;flex:none}
+.chev{pointer-events:auto;width:34px;min-height:34px;padding:0;font-size:22px;line-height:1;border-radius:11px;flex:none;background:color-mix(in srgb,var(--c) 10%,transparent)}
 .help{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:14px}
 .help dt{color:var(--c);font-weight:600}.help dd{margin:0;opacity:.85}
 body.eco .scan{display:none}
-button{font:600 14px system-ui,-apple-system,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 10%,rgba(2,10,16,.82));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+button{font:600 14px var(--fb);color:var(--c);background:color-mix(in srgb,var(--c) 10%,rgba(2,10,16,.82));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
 button.on{background:color-mix(in srgb,var(--c) 25%,transparent)}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#prev{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:128px;aspect-ratio:4/3;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .25s;background:#000}
+#prev{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 120px);width:136px;z-index:2;aspect-ratio:4/3;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .25s;background:#000}
 #prev.show{opacity:1}
 #prev video,#prev canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mir{transform:scaleX(-1)}
 .cur{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid var(--c);border-radius:50%;box-shadow:0 0 16px var(--c),inset 0 0 10px var(--c);pointer-events:none;opacity:0;transition:opacity .2s,width .15s,height .15s,margin .15s,border-color .15s,box-shadow .15s}
 .cur.grab{width:26px;height:26px;margin:-13px 0 0 -13px;border-color:var(--c2);box-shadow:0 0 22px var(--c2);background:rgba(255,79,216,.3)}
 .cur.fist{border-style:dashed;border-color:var(--c3);box-shadow:0 0 22px var(--c3)}
-#info{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 66px);width:min(290px,calc(100vw - 24px));padding:10px 12px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:14px;background:rgba(2,12,18,.82);pointer-events:none}
+#info{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 106px);width:min(290px,calc(100vw - 24px));padding:10px 12px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:14px;background:rgba(2,12,18,.82);pointer-events:none}
 #info[hidden],#atomPanel[hidden]{display:none}
 #iSym{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
 #iSym b{font-size:30px;line-height:1;color:var(--c);text-shadow:0 0 12px var(--c)}
@@ -60,7 +79,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-height:760px){#iRows dt:nth-of-type(1),#iRows dd:nth-of-type(1){display:none}}
 #iRows dt{opacity:.65}#iRows dd{margin:0;font-variant-numeric:tabular-nums}
 .pr{color:var(--c2)}.ne{color:var(--c)}.el{color:var(--c3)}
-#atomPanel{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#atomPanel{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 106px);transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
 #atomIn{width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;padding:0 12px;min-height:46px;user-select:text;-webkit-user-select:text}
 #atomIn:focus{outline:2px solid var(--c);outline-offset:1px}
 #sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -101,7 +120,7 @@ body.sheet-open #info{display:none}
 .read b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 body.sheet-open #bar{display:none}
 .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.sh b{font-size:17px;color:var(--c)}
+.sh b{font:700 18px var(--fh);color:var(--c)}
 .x{width:44px;padding:0;font-size:22px;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
@@ -149,7 +168,7 @@ body.sheet-open #bar{display:none}
 body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
 .pk-h,.pk-s,#pkSearch,#pkList,#libList,.fs>*{max-width:980px;margin-left:auto;margin-right:auto}
 .pk-h{display:flex;justify-content:space-between;align-items:center}
-.pk-h b{font-size:clamp(28px,8vw,44px);line-height:1.05;color:var(--c);text-shadow:0 0 18px var(--c)}
+.pk-h b{font-family:var(--fh);font-weight:800;font-size:clamp(28px,8vw,44px);line-height:1.05;color:var(--c);text-shadow:0 0 18px var(--c)}
 .pk-s{opacity:.75;margin-top:6px;margin-bottom:12px}
 #pkSearch{display:block;width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;padding:0 14px;min-height:46px;user-select:text;-webkit-user-select:text}
 #pkSearch:focus{outline:2px solid var(--c);outline-offset:1px}
@@ -159,7 +178,7 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
 .pk-c:active{transform:scale(.97)}
 .pk-g+.seg{margin-top:4px}
 .pk-c svg{width:46px;height:46px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--c));margin-bottom:6px}
-.pk-c b{font-size:15px;line-height:1.2}
+.pk-c b{font:700 15.5px/1.2 var(--fh)}
 .pk-c small{font-size:12.5px;opacity:.7;line-height:1.35;font-weight:400}
 .pk-c.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
 @media(prefers-reduced-motion:reduce){.pk-c{transition:none}}
@@ -188,18 +207,30 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
 .dc-in span{font-size:14px;opacity:.75}
 .dc-in>b{display:block;font:800 clamp(48px,12vw,96px)/1.05 system-ui,sans-serif;letter-spacing:.12em;color:var(--c);text-shadow:0 0 24px var(--c);margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .dc-in p{font-size:15px;opacity:.85}
-#dcBadge{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 14px);font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--c3);color:var(--c3);background:rgba(2,12,18,.7);pointer-events:none}
-.alt{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.alt button{min-height:44px}
-.althint{font-size:13px!important;opacity:.65!important;margin-top:8px}
+#dcBadge{position:fixed;right:66px;top:calc(env(safe-area-inset-top) + 22px);font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--c3);color:var(--c3);background:rgba(2,12,18,.7);pointer-events:none}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0a3540,#02060b 70%);z-index:5;overflow:auto;touch-action:auto}
-#start .box{max-width:420px}
-#start h1{font-size:44px;line-height:1.05;color:var(--c);text-shadow:0 0 20px var(--c);margin-bottom:12px;text-align:center}
+#start .box{width:min(440px,100%)}
+.hero{position:relative;width:120px;height:120px;margin:0 auto 10px;display:grid;place-items:center}
+.hero svg{width:84px;height:84px;stroke:var(--c);fill:none;stroke-width:2.4;stroke-linejoin:round;filter:drop-shadow(0 0 10px var(--c));animation:bob 4s ease-in-out infinite}
+.hero .ring{position:absolute;left:50%;bottom:4px;width:90px;height:22px;margin-left:-45px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 14px var(--c)}
+.hero .r2{width:120px;margin-left:-60px;bottom:-2px;opacity:.4}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#start .lead{font-size:16px;opacity:.85;margin:0 auto 18px;max-width:30em}
+.starts{display:grid;gap:10px}
+.sc{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:72px;padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);color:#e8fdff}
+.sc svg{flex:none;width:34px;height:34px;stroke:var(--c);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sc span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#start .sc b{font:700 17px var(--fh);color:#fff}
+#start .sc small{display:block;font-size:13px;opacity:.7;font-weight:400;margin:0;text-align:left}
+.sc.main{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,var(--c2)));border-color:transparent;box-shadow:0 10px 34px color-mix(in srgb,var(--c) 35%,transparent)}
+#start .sc.main svg{stroke:#02101a}#start .sc.main b{color:#02101a}#start .sc.main small{color:#02101a;opacity:.78}
+.sc:active{transform:scale(.98)}
+.tips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.tips span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+@media(prefers-reduced-motion:reduce){.hero svg{animation:none}}
+#start h1{font:800 clamp(38px,11vw,52px)/1.02 var(--fh);color:var(--c);text-shadow:0 0 22px color-mix(in srgb,var(--c) 70%,transparent);margin-bottom:8px;text-align:center}
 #start p{text-align:center;opacity:.9}
-#start ol{margin:20px 0 22px;padding-left:22px}
-#start li{margin:9px 0}
 #start b{color:var(--c)}
-#go{display:block;margin:0 auto;font-size:18px;min-height:56px;padding:0 40px;background:var(--c);color:#02060b;box-shadow:0 0 30px var(--c)}
 #start small{display:block;text-align:center;margin-top:14px;opacity:.6;font-size:13px}
 #err{color:#ff9a9a;text-align:center;margin-top:12px;min-height:1.2em}
 @media (prefers-reduced-motion:reduce){.scan{animation:none}}
@@ -208,7 +239,12 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
 <body>
 <canvas id="gl"></canvas>
 <div class="scan"></div><div class="vig"></div>
-<div id="hud"><div class="tl"><button id="bPrevM" class="chev" aria-label="Előző modell">‹</button><div id="name">Holo Asztal</div><button id="bNext" class="chev" aria-label="Következő modell">›</button></div><div id="stat">Indításra vár</div><div id="fpsHud"></div></div>
+<div id="hud">
+  <div class="hud-card"><div class="tl"><button id="bPrevM" class="chev" aria-label="Előző modell">‹</button><div id="name">Holo Asztal</div><button id="bNext" class="chev" aria-label="Következő modell">›</button></div><div id="stat">Indításra vár</div><div id="fpsHud"></div></div>
+  <div class="hud-act"><button id="bPrev" class="ib" aria-label="Kamera-előnézet" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 16a4 4 0 0 1 4-4h5l3-5h16l3 5h5a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="24" cy="25" r="8"/></svg></button><button id="bFull" class="ib" aria-label="Teljes képernyő"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18V6h12M42 18V6H30M6 30v12h12M42 30v12H30"/></svg></button></div>
+</div>
+<div class="glow"></div>
+<div id="adj" hidden role="status" aria-live="polite"><div class="adj-top"><span id="adjI"></span><b id="adjN"></b></div><div id="adjV"></div><div class="adj-bar"><i id="adjBar"></i></div><p>Csippentve húzd oldalra · dupla csippentés: következő · ököl: kész</p></div>
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
 <div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
 <div id="flash" aria-live="polite"></div>
@@ -228,6 +264,7 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
   <div class="read"></div>
   <div id="phyParams"></div>
   <canvas id="phyGraph" height="70"></canvas>
+  <p class="hint">Kézzel: dupla csippentés kiválaszt egy értéket, csippentve oldalra húzva állítod, ököllel kész.</p>
   <div class="row"><button id="phyRun">Szünet</button><button id="phyReset">Újra</button></div>
 </div>
 <div id="phyPicker" hidden>
@@ -304,24 +341,23 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
     <dt>Elengedés mozgás közben</dt><dd>tovább pörög</dd>
     <dt>Két kézzel csippentés</dt><dd>széthúzva nagyít, összehúzva kicsinyít</dd>
     <dt>Ököl fél másodpercig</dt><dd>következő modell</dd>
+    <dt>Fizikában</dt><dd>dupla csippentés: érték kiválasztása, csippentve húzva állítod, ököl: kész</dd>
     <dt>Diák módban</dt><dd>dupla csippentés: előre, ököl: vissza</dd>
     <dt>Érintéssel</dt><dd>húzás forgat, két ujj nagyít, koppintás kijelöl (molekulánál)</dd>
   </dl>
 </div>
 <div id="start"><div class="box">
+  <div class="hero"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l15 19-15 21L9 23z"/><path d="M9 23q15 8 30 0"/><path d="M24 4l-5 21 5 19M24 4l5 21-5 19" opacity=".6"/></svg><span class="ring"></span><span class="ring r2"></span></div>
   <h1>Holo Asztal</h1>
-  <p>Tedd le a telefont az asztalra kijelzővel felfelé. Az előlapi kamera figyeli a kezed, te pedig a levegőben irányítod a hologramot.</p>
-  <ol>
-    <li><b>Csippents</b> (hüvelyk + mutatóujj) és húzd: forgatod</li>
-    <li><b>Engedd el</b> mozgás közben: tovább pörög</li>
-    <li><b>Két kézzel csippents</b> és húzd szét vagy össze: nagyítás</li>
-    <li><b>Ököl</b> fél másodpercig: következő modell</li>
-  </ol>
-  <button id="go">Indítás</button>
-  <div class="alt"><button id="goBack">Hátlapi kamerával</button><button id="goDisp">Kijelzőként</button></div>
-  <p class="althint">Kijelzőként: ez az eszköz (laptop, tévé) mutatja a hologramot, a kezedet egy másik telefon kamerája figyeli.</p>
+  <p class="lead">Hologram a telefonodon, amit a levegőben irányítasz a kezeddel.</p>
+  <div class="starts">
+    <button id="go" class="sc main"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="4" width="24" height="40" rx="5"/><circle cx="24" cy="10" r="2"/><path d="M18 38h12"/></svg><span><b>Indítás</b><small>Előlapi kamera, a telefon az asztalon fekszik</small></span></button>
+    <button id="goBack" class="sc"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="14" width="38" height="26" rx="5"/><circle cx="24" cy="27" r="7"/><path d="M17 14l3-5h8l3 5"/></svg><span><b>Hátlapi kamera</b><small>Állványon, akár 0,5×-es lencsével</small></span></button>
+    <button id="goDisp" class="sc"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="7" width="40" height="27" rx="3"/><path d="M24 34v7M15 41h18"/></svg><span><b>Kijelzőként</b><small>Laptop vagy tévé, a kamera egy másik telefon</small></span></button>
+  </div>
+  <div class="tips"><span><b>Csippentés + húzás</b> forgat</span><span><b>Két kéz</b> nagyít</span><span><b>Ököl</b> következő</span></div>
   <div id="err"></div>
-  <small>Jó fényben, 20-40 cm magasan tartott kézzel megy a legjobban. A kamera képe nem hagyja el a telefont.</small>
+  <small>Jó fényben, 20-40 cm-re a kamerától megy a legjobban. A kamera képe nem hagyja el az eszközt.</small>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -492,7 +528,12 @@ function onHands(r,hdt,now){
       // távirányító: dupla csippentés = előre, ököl = vissza
       if(h.pinch&&!h.was){if(h.lp&&now-h.lp<650){slide('next');h.lp=0}else h.lp=now}
       if(h.fistT>.35&&cool<=0){slide('prev');cool=.9;h.fistT=-1}
-    }else if(h.fistT>.45&&cool<=0){setModel(ci+1);cool=1.4;h.fistT=-1}
+    }else{
+      // fizikában: dupla csippentés = érték kiválasztása (minden újabb a következőre lép)
+      const isPhy=models[ci]&&models[ci].phy;
+      if(isPhy&&h.pinch&&!h.was){if(h.lp2&&now-h.lp2<650){adjNext();h.lp2=0}else h.lp2=now}
+      if(h.fistT>.45&&cool<=0){if(adjOn)adjExit();else setModel(ci+1);cool=1.4;h.fistT=-1}
+    }
     h.L=L;
   });
   for(const k of[...st.keys()])if(!seen.has(k))st.delete(k);
@@ -509,6 +550,9 @@ function onHands(r,hdt,now){
       if(remoteOn){
         // távirányító módban a csippentett kéz oldalra húzása lapoz, forgatás helyett
         statEl.textContent=h.lp?'Még egy csippentés: előre':'Dupla csippentés: előre · ököl: vissza';
+      }else if(adjOn){
+        if(h.was)adjDrag(h.x-h.ox);
+        statEl.textContent='Állítás: húzd oldalra';
       }else{
       if(h.was){const rx=(h.x-h.ox)*GAIN,ry=(h.y-h.oy)*GAIN*innerHeight/innerWidth;pendX+=rx;pendY+=ry;
         if(hdt>0){vx=clamp(rx/hdt,-12,12);vy=clamp(ry/hdt,-12,12)}}
@@ -590,7 +634,7 @@ async function startCam(facing='user'){
   }catch(e){
     console.error(e);if(!$('go'))return;$('go').disabled=false;
     err.textContent=(e&&e.name==='NotAllowedError')?'Nem kaptam kamera engedélyt. Engedélyezd a böngészőben, vagy indulj érintéssel.':'Nem sikerült elindítani a kamerát ('+(e&&e.message||e)+').';
-    $('go').textContent='Újra';
+    $('go').querySelector('b').textContent='Újra';
     if(!$('touchGo')){const b=document.createElement('button');b.id='touchGo';b.textContent='Indítás érintéssel';b.style.cssText='display:block;margin:12px auto 0';b.onclick=()=>{$('start').remove();statEl.textContent='Húzd az ujjad a forgatáshoz'};err.after(b)}
   }
   keepAwake();
@@ -1441,6 +1485,33 @@ function phyFrame(dt){
   phyReadT+=dt;if(phyReadT>.2&&phyView.userData.read){phyReadT=0;renderInfo({title:phySim.n,sub:phySim.f,rows:phyView.userData.read()})}
 }
 
+/* ---------- fizika: értékállítás kézzel ---------- */
+let adjOn=false,adjI=-1,adjVal=0,adjT=0;
+function adjShow(){
+  const p=phySim.params[adjI],v=phyP[p.k];$('adj').hidden=false;
+  $('adjN').textContent=p.l;$('adjI').textContent=(adjI+1)+'/'+phySim.params.length;
+  $('adjV').textContent=p.type==='choice'?p.opts[v]:fm(v,decs(p))+(p.u?' '+p.u:'');
+  $('adjBar').style.width=((p.type==='choice'?v/Math.max(1,p.opts.length-1):(v-p.min)/(p.max-p.min))*100)+'%';
+  document.querySelectorAll('#phyParams .prm2').forEach((r,i)=>r.classList.toggle('adj',i===adjI));
+}
+function adjNext(){
+  if(!phySim)return;adjI++;
+  if(adjI>=phySim.params.length){adjExit();statEl.textContent='Állítás kész';return}
+  adjOn=true;adjVal=phyP[phySim.params[adjI].k];adjT=performance.now();adjShow();
+  try{navigator.vibrate&&navigator.vibrate([15,40,15])}catch(e){}
+}
+function adjExit(){adjOn=false;adjI=-1;$('adj').hidden=true;document.querySelectorAll('#phyParams .prm2.adj').forEach(r=>r.classList.remove('adj'))}
+function adjDrag(dx){
+  const p=phySim.params[adjI];if(!p)return;
+  if(p.type==='choice'){
+    adjVal=clamp(adjVal+dx*p.opts.length*1.4,0,p.opts.length-1);const v=Math.round(adjVal);
+    if(v!==phyP[p.k]){phyP[p.k]=v;const sg=document.querySelector(`#phyParams .seg[data-k="${p.k}"]`);if(sg)sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));phyChanged()}
+  }else{
+    adjVal=clamp(adjVal+dx*(p.max-p.min)*1.3,p.min,p.max);
+    if(Math.abs(adjVal-phyP[p.k])>=p.step*.5)setParam(p.k,adjVal);
+  }
+  adjT=performance.now();adjShow();
+}
 /* ---------- lapok (sheet) kezelése ---------- */
 function openSheet(id){
   ['molPanel','phyPanel'].forEach(x=>{if(x!==id)$(x).hidden=true});['atomPanel','colPanel','remPanel'].forEach(x=>$(x).hidden=true);
@@ -1515,7 +1586,7 @@ function setFlip(x,y){
 }
 $('camMirX').onclick=()=>setFlip(!flipX,flipY);
 $('camMirY').onclick=()=>setFlip(flipX,!flipY);
-$('camPrev').onclick=e=>{showPrev=!showPrev;$('prev').classList.toggle('show',showPrev);e.currentTarget.classList.toggle('on',showPrev)};
+$('camPrev').onclick=()=>togglePrev();
 $('bCam').onclick=()=>{const p=$('camPanel');p.hidden=!p.hidden;$('bCam').classList.toggle('on',!p.hidden);['colPanel','remPanel','atomPanel'].forEach(x=>$(x).hidden=true);if(!p.hidden)camRefresh()};
 
 /* ---------- másik kijelző: a telefon kameraként küldi a kéz adatait ---------- */
@@ -1651,6 +1722,11 @@ $('helpClose').onclick=()=>$('helpPanel').hidden=true;
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)applyMode(b.dataset.m)});
 $('bPrevM').onclick=()=>{tScale=1;setModel(ci-1)};
 
+function togglePrev(){showPrev=!showPrev;$('prev').classList.toggle('show',showPrev);$('bPrev').classList.toggle('on',showPrev);$('bPrev').setAttribute('aria-pressed',String(showPrev));const cp=$('camPrev');if(cp)cp.classList.toggle('on',showPrev)}
+$('bPrev').onclick=togglePrev;
+$('bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){statEl.textContent='A teljes képernyőt ez a böngésző nem engedi'}};
+document.addEventListener('fullscreenchange',()=>$('bFull').classList.toggle('on',!!document.fullscreenElement));
+if(!document.documentElement.requestFullscreen)$('bFull').hidden=true;
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
 
@@ -1702,6 +1778,9 @@ function loop(now){
   holder.scale.setScalar(scale*(1-sheetF*(models[ci]&&models[ci].phy?.18:.45)));
   swapT=Math.min(1,swapT+dt*2.2);const e=1-Math.pow(1-swapT,3);cur.scale.setScalar(Math.max(.001,e));
   fading=fading.filter(m=>{m.scale.multiplyScalar(Math.exp(-9*dt));m.rotation.y+=dt*6;if(m.scale.x<.02){holder.remove(m);return false}return true});
+  if(adjOn&&(!(models[ci]&&models[ci].phy)||now-adjT>8000))adjExit();
+  if(!phyPanel.hidden&&!(models[ci]&&models[ci].phy))closeSheet('phyPanel');
+  if(!molPanel.hidden&&!(models[ci]&&models[ci].mol))closeSheet('molPanel');
   phyFrame(dt);
   holder.traverse(o=>o.userData.tick&&o.userData.tick(U.t.value));
   const still=models[ci]&&(models[ci].phy||models[ci].mol);
