@@ -30,6 +30,8 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
   Utána Shift + H (vagy `HoloRemote.start()`) megjelenít egy 5 jegyű kódot, ezt kell beírni a Holo Asztal „Diák” paneljén. A lapozás nyílbillentyűként érkezik, vagy `holo-remote` eseményként.
 - **Kamera:** előlapi vagy hátlapi kamera, lencseválasztó, széles látószög (0,5×) gomb, zoom csúszka (ha a böngésző engedi), vízszintes és függőleges tükrözés
 - **Másik kijelző:** a laptopon vagy tévén „Kijelzőként” indítod (ez mutatja a hologramot és egy 5 jegyű kódot), a telefonon a Kamera panelen beírod a kódot, és a telefon onnantól csak kameraként figyeli a kezed. A kéz adatai a Supabase valós idejű csatornáján mennek át (kb. 20-szor másodpercenként, csak 7 pont kezenként, kép nem).
+- **Kezelőfelület:** alsó menüsáv ikonokkal (Modellek, Atom, Molekula, Fizika, Menü), ‹ › lapozás a modell neve mellett, teljes képernyős modell-választó, Menü csempékkel (Kamera, Diák távirányító, Saját 3D modell, Színek, Súgó)
+- **Teljesítmény módok:** Takarékos (30 fps, kisebb felbontás, effektek nélkül, gyorsan vált lejjebb), Kiegyensúlyozott (a felbontás a kézfelismeréshez igazodik), Minőségi (mindig éles). A választás megmarad.
 - Kamera-előnézet a kézfelismerés ellenőrzéséhez, tükrözés kapcsoló
 - A képernyő nem alszik el használat közben
 

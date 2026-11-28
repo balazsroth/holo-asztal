@@ -30,7 +30,17 @@ html,body{height:100%;background:var(--bg);color:#d8fbff;font:15px/1.45 system-u
 #stat{font-size:13px;opacity:.85;margin-top:2px}
 #fpsHud{font-size:12px;margin-top:3px;color:var(--c3);font-variant-numeric:tabular-nums}
 #fpsHud:empty{display:none}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:22px;background:rgba(3,14,22,.88);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--c) 14%,transparent);width:min(460px,calc(100vw - 20px));z-index:3}
+.dk{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:16px;background:transparent;color:color-mix(in srgb,var(--c) 62%,#ffffff);font:600 11.5px system-ui,-apple-system,sans-serif;min-width:0}
+.dk svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dk.on{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,transparent)}
+.dk.on svg{filter:drop-shadow(0 0 5px var(--c))}
+.dk:active{transform:scale(.94)}
+.tl{display:flex;align-items:center;gap:8px}
+.chev{pointer-events:auto;width:34px;min-height:34px;padding:0;font-size:22px;line-height:1;border-radius:10px;flex:none}
+.help{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:14px}
+.help dt{color:var(--c);font-weight:600}.help dd{margin:0;opacity:.85}
+body.eco .scan{display:none}
 button{font:600 14px system-ui,-apple-system,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 10%,rgba(2,10,16,.82));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
 button.on{background:color-mix(in srgb,var(--c) 25%,transparent)}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -56,7 +66,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #sugg button{min-height:40px;padding:0 12px;font-size:14px}
 #sugg .none{font-size:13px;opacity:.7;padding:6px 2px}
-#colPanel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);width:min(380px,calc(100vw - 24px));padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#colPanel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);width:min(380px,calc(100vw - 24px));padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
 #colPanel[hidden]{display:none}
 #colPanel .ttl{font-weight:700;margin-bottom:10px}
 #sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -65,7 +75,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #sw i{flex:none;width:22px;height:22px;border-radius:50%}
 .own{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:14px}
 .own input{width:56px;height:40px;border:0;padding:0;background:none;border-radius:8px}
-#remPanel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);width:min(400px,calc(100vw - 24px));padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
+#remPanel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);width:min(400px,calc(100vw - 24px));padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:auto}
 #remPanel[hidden]{display:none}
 #remPanel .ttl{font-weight:700}
 #remPanel .hint{font-size:13px;opacity:.7;margin:6px 0 10px}
@@ -134,25 +144,26 @@ body.sheet-open #bar{display:none}
 .pre button.on{background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c)}
 .pickb{min-height:40px;padding:0 12px;font-size:13px}
 /* teljes képernyős választó */
-#phyPicker{position:fixed;inset:0;z-index:6;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 14%,#02060b),#02060b 60%);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);touch-action:pan-y}
-#phyPicker[hidden]{display:none}
+#phyPicker,.fs{position:fixed;inset:0;z-index:6;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 14%,#02060b),#02060b 60%);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);touch-action:pan-y}
+#phyPicker[hidden],.fs[hidden]{display:none}
 body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
-.pk-h,.pk-s,#pkSearch,#pkList{max-width:980px;margin-left:auto;margin-right:auto}
+.pk-h,.pk-s,#pkSearch,#pkList,#libList,.fs>*{max-width:980px;margin-left:auto;margin-right:auto}
 .pk-h{display:flex;justify-content:space-between;align-items:center}
 .pk-h b{font-size:clamp(28px,8vw,44px);line-height:1.05;color:var(--c);text-shadow:0 0 18px var(--c)}
 .pk-s{opacity:.75;margin-top:6px;margin-bottom:12px}
 #pkSearch{display:block;width:100%;font:16px system-ui,-apple-system,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:12px;padding:0 14px;min-height:46px;user-select:text;-webkit-user-select:text}
 #pkSearch:focus{outline:2px solid var(--c);outline-offset:1px}
-#pkList h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:#e8fdff}
+#pkList h3,#libList h3,.fs>h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:#e8fdff}
 .pk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:10px}
 .pk-c{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;padding:14px;border-radius:18px;min-height:150px;height:auto;background:color-mix(in srgb,var(--c) 6%,rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--c) 22%,transparent);color:#e8fdff;transition:transform .15s,border-color .15s}
 .pk-c:active{transform:scale(.97)}
+.pk-g+.seg{margin-top:4px}
 .pk-c svg{width:46px;height:46px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--c));margin-bottom:6px}
 .pk-c b{font-size:15px;line-height:1.2}
 .pk-c small{font-size:12.5px;opacity:.7;line-height:1.35;font-weight:400}
 .pk-c.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
 @media(prefers-reduced-motion:reduce){.pk-c{transition:none}}
-.pop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 200px);overflow:auto;padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:pan-y}
+.pop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 200px);overflow:auto;padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:pan-y}
 .pop[hidden]{display:none}
 .pop .ttl{font-weight:700;margin-bottom:8px}
 .lab2{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px}
@@ -197,7 +208,7 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
 <body>
 <canvas id="gl"></canvas>
 <div class="scan"></div><div class="vig"></div>
-<div id="hud"><div id="name">Holo Asztal</div><div id="stat">Indításra vár</div><div id="fpsHud"></div></div>
+<div id="hud"><div class="tl"><button id="bPrevM" class="chev" aria-label="Előző modell">‹</button><div id="name">Holo Asztal</div><button id="bNext" class="chev" aria-label="Következő modell">›</button></div><div id="stat">Indításra vár</div><div id="fpsHud"></div></div>
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
 <div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
 <div id="flash" aria-live="polite"></div>
@@ -261,19 +272,41 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
   <div id="sugg"></div>
 </div>
 <div class="cur" id="c0"></div><div class="cur" id="c1"></div>
-<div id="bar">
-  <button id="bNext">Következő</button>
-  <button id="bAtom">Atom</button>
-  <button id="bMol">Molekula</button>
-  <button id="bPhy">Fizika</button>
-  <button id="bRem">Diák</button>
-  <button id="bCam">Kamera</button>
-  <button id="bMore" aria-expanded="false">Továbbiak</button>
-  <span id="more" hidden>
-    <button id="bLoad">Saját modell</button>
-    <button id="bCol">Szín</button>
-  </span>
+<nav id="bar" aria-label="Fő menü">
+  <button id="bLib" class="dk"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="15" height="15" rx="3"/><circle cx="34.5" cy="13.5" r="7.5"/><path d="M13.5 27l8 14h-16z"/><rect x="27" y="27" width="15" height="15" rx="7.5"/></svg><span>Modellek</span></button>
+  <button id="bAtom" class="dk"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="5"/><ellipse cx="24" cy="24" rx="19" ry="9" transform="rotate(-28 24 24)"/><circle cx="40.8" cy="15.1" r="2.5"/></svg><span>Atom</span></button>
+  <button id="bMol" class="dk"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="22" r="7"/><circle cx="10" cy="36" r="4.5"/><circle cx="38" cy="36" r="4.5"/><path d="M19 27l-6 6M29 27l6 6"/></svg><span>Molekula</span></button>
+  <button id="bPhy" class="dk"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 40 Q24 -6 42 40"/><path d="M4 40h40"/><circle cx="16" cy="22" r="3"/></svg><span>Fizika</span></button>
+  <button id="bMenu" class="dk"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 14h30M9 24h30M9 34h30"/></svg><span>Menü</span></button>
   <input id="fileIn" type="file" accept=".glb,.gltf,.obj,.stl" hidden>
+</nav>
+<div id="libPicker" class="fs" hidden>
+  <div class="pk-h"><b>Modellek</b><button class="x" id="libClose" aria-label="Bezárás">×</button></div>
+  <div id="libList"></div>
+</div>
+<div id="menu" class="fs" hidden>
+  <div class="pk-h"><b>Menü</b><button class="x" id="menuClose" aria-label="Bezárás">×</button></div>
+  <div id="menuGrid" class="pk-g">
+    <button id="bCam" class="pk-c tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="14" width="38" height="26" rx="5"/><circle cx="24" cy="27" r="7"/><path d="M17 14l3-5h8l3 5"/></svg><b>Kamera</b><small>Előlapi, hátlapi, 0,5×, másik kijelző</small></button>
+    <button id="bRem" class="pk-c tile"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="24" rx="3"/><path d="M24 32v8M16 40h16"/><path d="M21 15l8 5-8 5z"/></svg><b>Diák távirányító</b><small>Lapozás kézmozdulattal</small></button>
+    <button id="bLoad" class="pk-c tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l17 10v18L24 43 7 33V15z"/><path d="M7 15l17 10 17-10M24 25v18" opacity=".6"/></svg><b>Saját 3D modell</b><small>GLB, OBJ vagy STL betöltése</small></button>
+    <button id="bCol" class="pk-c tile"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="18" r="9"/><circle cx="31" cy="18" r="9"/><circle cx="24" cy="30" r="9"/></svg><b>Színek</b><small>6 téma vagy saját szín</small></button>
+    <button id="mHelp" class="pk-c tile"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M19 19a5 5 0 1 1 7 4.6c-1.3.6-2 1.6-2 3V29"/><circle cx="24" cy="35" r="1.3"/></svg><b>Súgó</b><small>Kézmozdulatok és érintés</small></button>
+  </div>
+  <h3>Teljesítmény</h3>
+  <div class="seg" id="modeSeg"><button data-m="eco">Takarékos</button><button data-m="bal">Kiegyensúlyozott</button><button data-m="hq">Minőségi</button></div>
+  <p id="modeDesc" class="pk-s"></p>
+</div>
+<div id="helpPanel" class="pop" hidden>
+  <div class="ttl" style="display:flex;justify-content:space-between;align-items:center">Kézmozdulatok<button class="x" id="helpClose" aria-label="Bezárás">×</button></div>
+  <dl class="help">
+    <dt>Csippentés + húzás</dt><dd>forgatás</dd>
+    <dt>Elengedés mozgás közben</dt><dd>tovább pörög</dd>
+    <dt>Két kézzel csippentés</dt><dd>széthúzva nagyít, összehúzva kicsinyít</dd>
+    <dt>Ököl fél másodpercig</dt><dd>következő modell</dd>
+    <dt>Diák módban</dt><dd>dupla csippentés: előre, ököl: vissza</dd>
+    <dt>Érintéssel</dt><dd>húzás forgat, két ujj nagyít, koppintás kijelöl (molekulánál)</dd>
+  </dl>
 </div>
 <div id="start"><div class="box">
   <h1>Holo Asztal</h1>
@@ -422,7 +455,7 @@ function setModel(i){
   if(cur&&cur!==nw)fading.push(cur);
   fading=fading.filter(m=>m!==nw);
   cur=nw;cur.scale.setScalar(.001);if(cur.parent!==holder)holder.add(cur);swapT=0;
-  nameEl.textContent=models[ci].n;U.boost.value=.6;renderInfo(models[ci].info);
+  nameEl.textContent=models[ci].n;U.boost.value=.6;renderInfo(models[ci].info);try{updateDock()}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
 }
 setModel(0);
@@ -525,7 +558,7 @@ function fpsTick(){
   const txt='Felismerés: '+fm(detFps,0)+' fps · '+detMode;
   if(camModeOn)$('cmStat').textContent=(hsNow.length?hsNow.length+' kéz'+(hsNow.some(h=>h.pinch)?' · csippentés':hsNow.some(h=>h.fist)?' · ököl':''):'nem látok kezet')+' · '+txt+(linkOut?' · küldés: '+fm(Math.min(detFps,20),0)+'/s':'');
   const ci_=$('camFps');if(ci_)ci_.textContent=txt;
-  if(camStream)$('fpsHud').textContent=fm(detFps,0)+' fps · '+detMode+' · kép '+fm(PR,2)+'×';
+  if(camStream)$('fpsHud').textContent=fm(detFps,0)+' fps · '+detMode+' · '+MODE.n+' · kép '+fm(PR,2)+'×';
 }
 let lastMainDet=0,detMode='nincs elindítva',bmOpt=true,detN=0,detFps=0,detT=0;
 function pumpDetect(now){
@@ -734,8 +767,8 @@ function renderSugg(){
   const q=aIn.value,list=q.trim()?findEl(q):QUICK.map(z=>EL[z-1]);
   sugg.innerHTML=list.length?list.map(e=>`<button data-z="${e.z}">${e.z} · ${e.sym} · ${e.name}</button>`).join(''):'<div class="none">Nincs ilyen elem. Próbáld vegyjellel (Fe), névvel (vas) vagy rendszámmal (26).</div>';
 }
-function openAtom(){panel.hidden=false;$('bAtom').classList.add('on');aIn.value='';renderSugg();setTimeout(()=>aIn.focus(),50)}
-function closeAtom(){panel.hidden=true;$('bAtom').classList.remove('on');aIn.blur()}
+function openAtom(){panel.hidden=false;updateDock();aIn.value='';renderSugg();setTimeout(()=>aIn.focus(),50)}
+function closeAtom(){panel.hidden=true;updateDock();aIn.blur()}
 $('bAtom').onclick=()=>panel.hidden?openAtom():closeAtom();
 aIn.addEventListener('input',renderSugg);
 aIn.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=findEl(aIn.value);if(r.length)showAtom(r[0])}else if(e.key==='Escape')closeAtom()});
@@ -1418,7 +1451,6 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet(b.
 document.querySelectorAll('.mini-t').forEach(b=>b.onclick=()=>{const sh=b.closest('.sheet'),m=sh.classList.toggle('mini');b.textContent=m?'▴':'▾';b.setAttribute('aria-label',m?'Kinyitás':'Összecsukás')});
 $('bMol').onclick=()=>{openSheet('molPanel');molEnsure();molRenderSugg();if(!mol.atoms.length)molPreset('Víz')};
 $('bPhy').onclick=()=>openPicker();
-$('bMore').onclick=e=>{const m=$('more');m.hidden=!m.hidden;e.currentTarget.classList.toggle('on',!m.hidden);e.currentTarget.setAttribute('aria-expanded',String(!m.hidden))};
 
 window.holoDebug={mol,molStep,MP_,onTap,molPreset,get cur(){return cur},molG,SIMS,showSim};
 /* ---------- koppintás: atom kijelölése ---------- */
@@ -1561,6 +1593,64 @@ $('goDisp').onclick=startDisplay;
 
 setFlip(true,false);
 Object.assign(window.holoDebug,{sendHands,feedHands,openCamera});
+/* ---------- teljesítmény módok ---------- */
+const MODES={
+  eco:{n:'Takarékos',d:'30 fps-sel rajzol, kisebb felbontással és effektek nélkül, és gyorsan vált lejjebb, ha a kézfelismerés lassul. Telefonon ez a leggyorsabb.',pr0:1,prMin:.75,prMax:1.25,detLow:18,dropWait:800,cap30:true,fx:false},
+  bal:{n:'Kiegyensúlyozott',d:'A kép élessége a kézfelismeréshez igazodik: ha az lassul, egy kicsit veszít az élességéből.',pr0:1.5,prMin:1,prMax:2,detLow:14,dropWait:2000,cap30:false,fx:true},
+  hq:{n:'Minőségi',d:'Mindig éles kép és minden effekt. Gyengébb telefonon a kézfelismerés lassabb lehet.',pr0:2,prMin:1.5,prMax:2,detLow:0,dropWait:2500,cap30:false,fx:true}
+};
+let MODE=MODES.bal,modeKey='bal',skipOdd=false;
+function applyMode(k){
+  modeKey=MODES[k]?k:'bal';MODE=MODES[modeKey];
+  PR=Math.min(devicePixelRatio,MODE.pr0);R.setPixelRatio(PR);size();prDrop=performance.now();noRaise=0;
+  document.body.classList.toggle('eco',!MODE.fx);dust.visible=MODE.fx;
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===modeKey));
+  $('modeDesc').textContent=MODE.d;
+  try{localStorage.setItem('holo-mode',modeKey)}catch(e){}
+}
+
+/* ---------- menüsáv, modell-választó, menü ---------- */
+const MICON={
+  'Ív-reaktor':'<circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="19" opacity=".55"/>',
+  'Bolygó':'<circle cx="24" cy="24" r="10"/><ellipse cx="24" cy="24" rx="20" ry="6" transform="rotate(-18 24 24)"/>',
+  'DNS-spirál':'<path d="M16 6c0 9 16 9 16 18s-16 9-16 18"/><path d="M32 6c0 9-16 9-16 18s16 9 16 18"/><path d="M18 12h12M18 36h12" opacity=".6"/>',
+  'Kristály':'<path d="M24 5l14 19-14 19-14-19z"/><path d="M10 24h28" opacity=".6"/>',
+  'Hiperkocka':'<rect x="7" y="7" width="34" height="34" rx="2"/><rect x="16" y="16" width="16" height="16" rx="1"/><path d="M7 7l9 9M41 7l-9 9M7 41l9-9M41 41l-9-9" opacity=".6"/>',
+  atom:'<circle cx="24" cy="24" r="5"/><ellipse cx="24" cy="24" rx="19" ry="9" transform="rotate(-28 24 24)"/><circle cx="40.8" cy="15.1" r="2.5"/>',
+  mol:'<circle cx="24" cy="22" r="7"/><circle cx="10" cy="36" r="4.5"/><circle cx="38" cy="36" r="4.5"/><path d="M19 27l-6 6M29 27l6 6"/>',
+  phy:'<path d="M6 40 Q24 -6 42 40"/><path d="M4 40h40"/>',
+  own:'<path d="M24 5l17 10v18L24 43 7 33V15z"/><path d="M7 15l17 10 17-10M24 25v18" opacity=".6"/>'
+};
+function modelKind(m){return m.info&&m.info.sym?'atom':m.mol?'mol':m.phy?'phy':MICON[m.n]?'built':'own'}
+function updateDock(){
+  const m=models[ci]||{},k=modelKind(m);
+  const on={bLib:k==='built'||k==='own',bAtom:k==='atom'||!$('atomPanel').hidden,bMol:k==='mol',bPhy:k==='phy'};
+  for(const id in on)$(id).classList.toggle('on',!!on[id]);
+}
+function openOverlay(id){['libPicker','menu','phyPicker'].forEach(x=>{if(x!==id)$(x).hidden=true});$(id).hidden=false;document.body.classList.add('picker-open');$(id).scrollTop=0}
+function closeOverlay(id){$(id).hidden=true;if($('libPicker').hidden&&$('menu').hidden&&$('phyPicker').hidden)document.body.classList.remove('picker-open')}
+function libRender(){
+  const kindName={built:'Hologram',atom:'Atommodell',mol:'Molekula',phy:'Fizika',own:'Saját modell'};
+  const groups=[['Hologramok',m=>modelKind(m)==='built'],['A te modelljeid',m=>modelKind(m)!=='built']];
+  $('libList').innerHTML=groups.map(([t,f])=>{const it=models.map((m,i)=>[m,i]).filter(([m])=>f(m));if(!it.length)return'';
+    return`<h3>${t}</h3><div class="pk-g">${it.map(([m,i])=>{const k=modelKind(m),ic=k==='built'?MICON[m.n]:MICON[k];
+      return`<button class="pk-c${i===ci?' on':''}" data-i="${i}"><svg viewBox="0 0 48 48" aria-hidden="true">${ic}</svg><b>${esc(m.n)}</b><small>${kindName[k]}</small></button>`}).join('')}</div>`}).join('')+
+    `<h3>Új hozzáadása</h3><div class="pk-g"><button class="pk-c" data-go="bAtom"><svg viewBox="0 0 48 48">${MICON.atom}</svg><b>Atom keresése</b><small>Mind a 118 elem</small></button><button class="pk-c" data-go="bMol"><svg viewBox="0 0 48 48">${MICON.mol}</svg><b>Molekula építése</b><small>Atomokból, valódi alakkal</small></button><button class="pk-c" data-go="bLoad"><svg viewBox="0 0 48 48">${MICON.own}</svg><b>Saját 3D modell</b><small>GLB, OBJ vagy STL fájl</small></button></div>`;
+}
+$('bLib').onclick=()=>{libRender();openOverlay('libPicker')};
+$('libClose').onclick=()=>closeOverlay('libPicker');
+$('libList').addEventListener('click',e=>{const b=e.target.closest('.pk-c');if(!b)return;closeOverlay('libPicker');
+  if(b.dataset.go){$(b.dataset.go).click();return}
+  const i=+b.dataset.i;if(i!==ci){if(models[i].phy){$('bPhy').click();return}tScale=1;setModel(i)}});
+$('bMenu').onclick=()=>{openOverlay('menu');$('bMenu').classList.add('on')};
+$('menuClose').onclick=()=>{closeOverlay('menu');$('bMenu').classList.remove('on')};
+// a menü csempéi a meglévő gombokat nyomják meg, aztán bezárják a menüt
+$('menuGrid').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;closeOverlay('menu');$('bMenu').classList.remove('on')});
+$('mHelp').onclick=()=>{const p=$('helpPanel');p.hidden=!p.hidden};
+$('helpClose').onclick=()=>$('helpPanel').hidden=true;
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)applyMode(b.dataset.m)});
+$('bPrevM').onclick=()=>{tScale=1;setModel(ci-1)};
+
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
 
@@ -1586,9 +1676,10 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 let prRaise=0,noRaise=0,last=performance.now(),fAvg=1/60,prDrop=performance.now(),sheetF=0,lastSF=0;
 function loop(now){
   requestAnimationFrame(loop);
+  pumpDetect(now);
+  if(MODE.cap30&&!camModeOn){skipOdd=!skipOdd;if(skipOdd)return}
   const dt=Math.min(.05,(now-last)/1000);last=now;U.t.value+=dt;cool-=dt;
   U.boost.value=Math.max(0,U.boost.value-dt*1.5);
-  pumpDetect(now);
   if(camModeOn){drawCamMode();return}
   // a kéz okozta forgatást minden képkockán simán adagoljuk, nem ugrásokban
   if(pendX||pendY){const f=1-Math.exp(-dt*28);rotate(pendX*f,pendY*f);pendX-=pendX*f;pendY-=pendY*f;if(Math.abs(pendX)+Math.abs(pendY)<1e-4)pendX=pendY=0}
@@ -1596,9 +1687,10 @@ function loop(now){
   // ha akad a rajzolás, kisebb felbontásra váltunk
   fAvg=fAvg*.95+dt*.05;
   // a felbontás a kézfelismeréshez igazodik: ha az lassul, kevesebb képpontot rajzolunk, hogy maradjon ideje a videokártyának
-  const camOn=!!camStream&&!dispMode&&detT>0,lowDet=camOn&&detFps<14,goodDet=!camOn||detFps>=20;
-  if(PR>1&&(fAvg>.024||lowDet)&&now-prDrop>2000){PR=Math.max(1,PR-.25);R.setPixelRatio(PR);size();if(now-prRaise<6000)noRaise=now+30000;prDrop=now}
-  else if(PR<PRMAX&&fAvg<.0175&&goodDet&&now>noRaise&&now-prDrop>5000){PR=Math.min(PRMAX,PR+.25);R.setPixelRatio(PR);size();prDrop=prRaise=now}
+  const camOn=!!camStream&&!dispMode&&detT>0,lowDet=camOn&&MODE.detLow>0&&detFps<MODE.detLow,goodDet=!camOn||!MODE.detLow||detFps>=MODE.detLow+6;
+  const pMin=Math.min(devicePixelRatio,MODE.prMin),pMax=Math.min(devicePixelRatio,MODE.prMax),slow=MODE.cap30?.042:.024,fast=MODE.cap30?.036:.0175;
+  if(PR>pMin&&(fAvg>slow||lowDet)&&now-prDrop>MODE.dropWait){PR=Math.max(pMin,PR-.25);R.setPixelRatio(PR);size();if(now-prRaise<6000)noRaise=now+30000;prDrop=now}
+  else if(PR<pMax&&fAvg<fast&&goodDet&&now>noRaise&&now-prDrop>5000){PR=Math.min(pMax,PR+.25);R.setPixelRatio(PR);size();prDrop=prRaise=now}
   const touching=ptr.size>0;
   if(!grabbing&&!touching){
     rotate(vx*dt,vy*dt);const k=Math.exp(-1.4*dt);vx*=k;vy*=k;
@@ -1620,6 +1712,8 @@ function loop(now){
   if(dispMode&&!feedClear&&now-lastFeed>700)feedHands([]);
   R.render(S,cam);
 }
+try{applyMode(localStorage.getItem('holo-mode')||'bal')}catch(e){applyMode('bal')}
+updateDock();
 requestAnimationFrame(loop);
 }
 </script>
