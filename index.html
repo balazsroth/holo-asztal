@@ -28,6 +28,8 @@ html,body{height:100%;background:var(--bg);color:#d8fbff;font:15px/1.45 system-u
 #hud{position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;pointer-events:none}
 #name{font-weight:700;font-size:22px;color:var(--c);text-shadow:0 0 14px var(--c)}
 #stat{font-size:13px;opacity:.85;margin-top:2px}
+#fpsHud{font-size:12px;margin-top:3px;color:var(--c3);font-variant-numeric:tabular-nums}
+#fpsHud:empty{display:none}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 button{font:600 14px system-ui,-apple-system,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;padding:0 16px;min-height:44px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
 button.on{background:color-mix(in srgb,var(--c) 25%,transparent)}
@@ -195,7 +197,7 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
 <body>
 <canvas id="gl"></canvas>
 <div class="scan"></div><div class="vig"></div>
-<div id="hud"><div id="name">Holo Asztal</div><div id="stat">Indításra vár</div></div>
+<div id="hud"><div id="name">Holo Asztal</div><div id="stat">Indításra vár</div><div id="fpsHud"></div></div>
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
 <div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
 <div id="flash" aria-live="polite"></div>
@@ -523,6 +525,7 @@ function fpsTick(){
   const txt='Felismerés: '+fm(detFps,0)+' fps · '+detMode;
   if(camModeOn)$('cmStat').textContent=(hsNow.length?hsNow.length+' kéz'+(hsNow.some(h=>h.pinch)?' · csippentés':hsNow.some(h=>h.fist)?' · ököl':''):'nem látok kezet')+' · '+txt+(linkOut?' · küldés: '+fm(Math.min(detFps,20),0)+'/s':'');
   const ci_=$('camFps');if(ci_)ci_.textContent=txt;
+  if(camStream)$('fpsHud').textContent=fm(detFps,0)+' fps · '+detMode;
 }
 let lastMainDet=0,detMode='nincs elindítva',bmOpt=true,detN=0,detFps=0,detT=0;
 function pumpDetect(now){
