@@ -150,6 +150,32 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
 .pk-c small{font-size:12.5px;opacity:.7;line-height:1.35;font-weight:400}
 .pk-c.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
 @media(prefers-reduced-motion:reduce){.pk-c{transition:none}}
+.pop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 124px);transform:translateX(-50%);width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 200px);overflow:auto;padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px;background:rgba(2,12,18,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:4;touch-action:pan-y}
+.pop[hidden]{display:none}
+.pop .ttl{font-weight:700;margin-bottom:8px}
+.lab2{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+.lab2 span{flex:none;opacity:.75}
+.lab2 select{flex:1;min-width:0;min-height:42px;font:15px system-ui,sans-serif;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,#02101a);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:10px;padding:0 10px}
+.wide{display:block;width:100%;margin:4px 0 8px;min-height:46px;font-size:15px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+#dispCode{flex:1;min-width:0;font:600 20px system-ui,sans-serif;letter-spacing:.2em;text-align:center;color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:10px;min-height:46px;user-select:text;-webkit-user-select:text}
+#camMode{position:fixed;inset:0;z-index:7;background:#000}
+#camMode[hidden]{display:none}
+#cmCanvas{position:absolute;inset:0;width:100%;height:100%}
+.cm-top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;background:linear-gradient(#000c,transparent);display:flex;flex-direction:column;gap:2px}
+.cm-top b{font-size:22px;color:var(--c);text-shadow:0 0 12px var(--c)}
+.cm-top span{font-size:14px;opacity:.85}
+#cmStop{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);min-height:50px;padding:0 28px;background:rgba(2,12,18,.8)}
+body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
+#dispCard{position:fixed;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none}
+#dispCard[hidden],#dcBadge[hidden]{display:none}
+.dc-in{pointer-events:auto;text-align:center;padding:28px 34px;border-radius:22px;background:rgba(2,12,18,.86);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);box-shadow:0 0 40px color-mix(in srgb,var(--c) 25%,transparent);max-width:min(460px,90vw)}
+.dc-in span{font-size:14px;opacity:.75}
+.dc-in>b{display:block;font:800 clamp(48px,12vw,96px)/1.05 system-ui,sans-serif;letter-spacing:.12em;color:var(--c);text-shadow:0 0 24px var(--c);margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.dc-in p{font-size:15px;opacity:.85}
+#dcBadge{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 14px);font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--c3);color:var(--c3);background:rgba(2,12,18,.7);pointer-events:none}
+.alt{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.alt button{min-height:44px}
+.althint{font-size:13px!important;opacity:.65!important;margin-top:8px}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#0a3540,#02060b 70%);z-index:5;overflow:auto;touch-action:auto}
 #start .box{max-width:420px}
 #start h1{font-size:44px;line-height:1.05;color:var(--c);text-shadow:0 0 20px var(--c);margin-bottom:12px;text-align:center}
@@ -203,6 +229,22 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
   <div class="row big"><button id="remPrev">‹ Előző</button><button id="remNext">Következő ›</button></div>
   <p class="hint">Kézzel: <b>két gyors csippentés</b> előre lapoz, <b>ököl</b> vissza.</p>
 </div>
+<div id="camPanel" class="pop" hidden>
+  <div class="ttl">Kamera</div>
+  <div class="seg" id="camFace"><button data-f="user">Előlapi</button><button data-f="environment">Hátlapi</button></div>
+  <label class="lab2"><span>Lencse</span><select id="camSel" aria-label="Kamera lencse"></select></label>
+  <button id="camWide" class="wide">Széles látószög (0,5×)</button>
+  <div id="zoomRow" class="prm2" hidden><div class="ph"><span>Zoom</span><output id="zoomOut">1,0×</output></div><div class="pr"><input type="range" id="zoomIn" min="1" max="2" step="0.1" value="1" aria-label="Zoom"></div></div>
+  <div class="row"><button id="camMirX" class="on">Tükrözés ↔</button><button id="camMirY">Tükrözés ↕</button><button id="camPrev">Előnézet</button></div>
+  <p id="camInfo" class="hint"></p>
+  <div class="ttl" style="margin-top:12px">Másik kijelző</div>
+  <p class="hint">A másik eszközön (laptop, tévé) nyisd meg az oldalt, válaszd a „Kijelzőként” indítást, és írd be ide az ott látható kódot. Ez a telefon ekkor csak kameraként működik.</p>
+  <div class="row"><input id="dispCode" inputmode="numeric" maxlength="5" placeholder="5 jegyű kód" autocomplete="off" aria-label="Kijelző kódja"><button id="dispGo">Csatlakozás</button></div>
+  <div id="dispStat" class="hint"></div>
+</div>
+<div id="camMode" hidden><canvas id="cmCanvas"></canvas><div class="cm-top"><b>Kamera mód</b><span id="cmStat"></span></div><button id="cmStop">Leválasztás</button></div>
+<div id="dispCard" hidden><div class="dc-in"><span>Kijelző kód</span><b id="dcCode">-----</b><p>A telefonon: <b>Kamera</b> gomb, <b>Másik kijelző</b>, írd be ezt a kódot.</p><p id="dcHint" class="hint"></p></div></div>
+<div id="dcBadge" hidden>Telefon kamera</div>
 <div id="colPanel" hidden>
   <div class="ttl">Hologram színe</div>
   <div id="sw"></div>
@@ -219,10 +261,9 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
   <button id="bMol">Molekula</button>
   <button id="bPhy">Fizika</button>
   <button id="bRem">Diák</button>
+  <button id="bCam">Kamera</button>
   <button id="bMore" aria-expanded="false">Továbbiak</button>
   <span id="more" hidden>
-    <button id="bCam">Kamera</button>
-    <button id="bMir" class="on">Tükrözés</button>
     <button id="bLoad">Saját modell</button>
     <button id="bCol">Szín</button>
   </span>
@@ -238,6 +279,8 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
     <li><b>Ököl</b> fél másodpercig: következő modell</li>
   </ol>
   <button id="go">Indítás</button>
+  <div class="alt"><button id="goBack">Hátlapi kamerával</button><button id="goDisp">Kijelzőként</button></div>
+  <p class="althint">Kijelzőként: ez az eszköz (laptop, tévé) mutatja a hologramot, a kezedet egy másik telefon kamerája figyeli.</p>
   <div id="err"></div>
   <small>Jó fényben, 20-40 cm magasan tartott kézzel megy a legjobban. A kamera képe nem hagyja el a telefont.</small>
 </div></div>
@@ -395,7 +438,7 @@ function onHands(r,hdt,now){
   (r.landmarks||[]).forEach((L,i)=>{
     let key=r.handednesses?.[i]?.[0]?.categoryName||'h';if(seen.has(key))key+=i;seen.add(key);
     let h=st.get(key);if(!h){h={x:0,y:0,ox:null,oy:0,dx:null,dy:0,pinch:false,was:false,fistT:0,fist:false};st.set(key,h)}
-    const a=analyze(L),tx=flipX?1-a.px:a.px,ty=a.py;
+    const a=analyze(L),fx=feedRaw?false:flipX,fy=feedRaw?false:flipY,tx=fx?1-a.px:a.px,ty=fy?1-a.py:a.py;
     if(h.ox==null){h.x=tx;h.y=ty;h.ox=tx;h.oy=ty;h.dx=tx;h.dy=ty}
     else{
       h.ox=h.x;h.oy=h.y;
@@ -460,7 +503,7 @@ function initWorker(){
       if(d.type==='ready'){clearTimeout(to);res(w)}
       else if(d.type==='error'){clearTimeout(to);w.terminate();rej(new Error(d.msg))}
       else if(d.type==='res'){wBusy=false;const now=performance.now(),hdt=lastDet?(now-lastDet)/1000:0;lastDet=now;
-        if(d.err)console.warn(d.err);try{onHands(d,hdt,now)}catch(x){console.error(x)}}};
+        if(d.err)console.warn(d.err);try{onHands(d,hdt,now);sendHands(d)}catch(x){console.error(x)}}};
     w.onerror=e=>{clearTimeout(to);w.terminate();rej(new Error(e.message||'worker error'))};
     w.postMessage({type:'init',mp:MP,model:MODEL});
   });
@@ -479,22 +522,21 @@ function pumpDetect(now){
     createImageBitmap(vid).then(bmp=>worker.postMessage({type:'frame',bmp,ts:performance.now()},[bmp])).catch(()=>{wBusy=false});
   }else if(det){
     lastVT=vid.currentTime;const hdt=lastDet?(now-lastDet)/1000:0;lastDet=now;
-    try{onHands(det.detectForVideo(vid,now),hdt,now)}catch(e){console.error(e)}
+    try{const rr=det.detectForVideo(vid,now);onHands(rr,hdt,now);sendHands(rr)}catch(e){console.error(e)}
   }
 }
 
-async function startCam(){
+async function startCam(facing='user'){
   const err=$('err');err.textContent='Betöltés...';$('go').disabled=true;
   try{
     if(!window.isSecureContext||!navigator.mediaDevices)throw new Error('Ez a megnyitás nem biztonságos (nem https), ezért a böngésző kérdés nélkül tiltja a kamerát. Nyisd meg https linkről.');
     if(window.self!==window.top)throw new Error('Az oldal egy előnézeti keretben fut, ami tiltja a kamerát. Nyisd meg külön, a böngészőben.');
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:30}},audio:false});
-    vid.srcObject=stream;await vid.play();
+    await openCamera({facing});
     try{worker=await initWorker();wReady=true}
     catch(e){console.warn('Worker nem indult, fő szálon fut:',e);await initMain()}
-    $('start').remove();statEl.textContent='Tartsd a kezed a telefon fölé';
+    $('start').remove();statEl.textContent=facing==='user'?'Tartsd a kezed a telefon fölé':'Tartsd a kezed a hátlapi kamera elé';
   }catch(e){
-    console.error(e);$('go').disabled=false;
+    console.error(e);if(!$('go'))return;$('go').disabled=false;
     err.textContent=(e&&e.name==='NotAllowedError')?'Nem kaptam kamera engedélyt. Engedélyezd a böngészőben, vagy indulj érintéssel.':'Nem sikerült elindítani a kamerát ('+(e&&e.message||e)+').';
     $('go').textContent='Újra';
     if(!$('touchGo')){const b=document.createElement('button');b.id='touchGo';b.textContent='Indítás érintéssel';b.style.cssText='display:block;margin:12px auto 0';b.onclick=()=>{$('start').remove();statEl.textContent='Húzd az ujjad a forgatáshoz'};err.after(b)}
@@ -504,7 +546,7 @@ async function startCam(){
 let lock=null;
 async function keepAwake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&lock)keepAwake()});
-$('go').onclick=startCam;
+$('go').onclick=()=>startCam('user');$('goBack').onclick=()=>startCam('environment');
 
 /* ---------- saját modell betöltése ---------- */
 const fileIn=$('fileIn');
@@ -1369,10 +1411,139 @@ function onTap(cx,cy){
   if(hit){molSelect(molMeshes.findIndex(o=>o.m===hit.object));molPlace();statEl.textContent='Kijelölve: '+EL[mol.atoms[mol.sel].z-1].name}
 }
 
+/* ---------- kamera: előlapi / hátlapi, lencse, zoom, tükrözés ---------- */
+let camStream=null,camFacing='user',camDevice=null,flipY=false,feedRaw=false,camDevs=[];
+const WIDE_RE=/ultra|wide|uw|0[.,]5|széles/i;
+async function openCamera(o={}){
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());
+  const v={width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}};
+  if(o.deviceId)v.deviceId={exact:o.deviceId};else v.facingMode=o.facing||camFacing;
+  camStream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
+  vid.srcObject=camStream;await vid.play();lastVT=-1;
+  const tr=camStream.getVideoTracks()[0],stt=tr.getSettings?tr.getSettings():{};
+  camDevice=stt.deviceId||o.deviceId||null;
+  camFacing=stt.facingMode||o.facing||(o.deviceId?(camDevs.find(d=>d.deviceId===o.deviceId)?.label||'').match(/front|elő|user/i)?'user':'environment':camFacing);
+  // a hátlapi kamera képe alapból nem tükrözött: ha a kamera feléd néz, tükrözve természetes az irányítás
+  try{camDevs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+  camRefresh();
+}
+function camTrack(){return camStream&&camStream.getVideoTracks()[0]}
+function camRefresh(){
+  const sel=$('camSel');
+  sel.innerHTML=camDevs.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId===camDevice?' selected':''}>${esc(d.label||('Kamera '+(i+1)))}</option>`).join('')||'<option>nincs adat</option>';
+  $('camFace').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===camFacing));
+  const tr=camTrack(),caps=tr&&tr.getCapabilities?tr.getCapabilities():{},zr=$('zoomRow');
+  if(caps.zoom&&caps.zoom.max>caps.zoom.min){
+    const z=tr.getSettings().zoom??caps.zoom.min,inp=$('zoomIn');zr.hidden=false;
+    inp.min=caps.zoom.min;inp.max=caps.zoom.max;inp.step=caps.zoom.step||.1;inp.value=z;
+    inp.style.setProperty('--p',((z-caps.zoom.min)/(caps.zoom.max-caps.zoom.min)*100)+'%');$('zoomOut').textContent=fm(z,1)+'×';
+  }else zr.hidden=true;
+  $('camInfo').textContent=camStream?(tr.label||'')+(caps.zoom?' · zoom '+fm(caps.zoom.min,1)+'-'+fm(caps.zoom.max,1)+'×':''):'A kamera még nincs elindítva';
+}
+async function camSwitch(o){try{await openCamera(o)}catch(e){console.error(e);$('camInfo').textContent='Nem sikerült váltani: '+(e.message||e)}}
+$('camFace').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const f=b.dataset.f;
+  camSwitch({facing:f})});
+$('camSel').addEventListener('change',e=>camSwitch({deviceId:e.target.value}));
+$('zoomIn').addEventListener('input',async e=>{const tr=camTrack();if(!tr)return;const z=+e.target.value;
+  e.target.style.setProperty('--p',((z-e.target.min)/(e.target.max-e.target.min)*100)+'%');$('zoomOut').textContent=fm(z,1)+'×';
+  try{await tr.applyConstraints({advanced:[{zoom:z}]})}catch(x){console.warn(x)}});
+$('camWide').onclick=async()=>{
+  const tr=camTrack();if(!tr){$('camInfo').textContent='Előbb indítsd el a kamerát';return}
+  const caps=tr.getCapabilities?tr.getCapabilities():{};
+  if(caps.zoom&&caps.zoom.min<1){try{await tr.applyConstraints({advanced:[{zoom:caps.zoom.min}]});camRefresh();$('camInfo').textContent='Széles látószög: '+fm(caps.zoom.min,1)+'×';return}catch(x){}}
+  const backs=camDevs.filter(d=>!/front|elő/i.test(d.label)),wide=backs.find(d=>WIDE_RE.test(d.label));
+  if(wide){await camSwitch({deviceId:wide.deviceId});$('camInfo').textContent='Ultraszéles kamera: '+wide.label;return}
+  // ha a nevéből nem derül ki, végiglépkedünk a hátlapi lencséken
+  if(backs.length>1){const i=backs.findIndex(d=>d.deviceId===camDevice),nx=backs[(i+1)%backs.length];await camSwitch({deviceId:nx.deviceId});
+    $('camInfo').textContent='Lencse '+(backs.indexOf(nx)+1)+'/'+backs.length+': '+(nx.label||'')+'. Nyomd újra, amíg a legszélesebb képet nem látod.';return}
+  $('camInfo').textContent='Ez a böngésző nem enged hozzáférni a 0,5×-es lencséhez. Állítsd távolabb a telefont, vagy próbáld másik böngészőben.';
+};
+function setFlip(x,y){
+  flipX=x;flipY=y;$('camMirX').classList.toggle('on',flipX);$('camMirY').classList.toggle('on',flipY);
+  const tf=`scale(${flipX?-1:1},${flipY?-1:1})`;vid.style.transform=tf;pc.style.transform=tf;vid.classList.remove('mir');pc.classList.remove('mir');
+}
+$('camMirX').onclick=()=>setFlip(!flipX,flipY);
+$('camMirY').onclick=()=>setFlip(flipX,!flipY);
+$('camPrev').onclick=e=>{showPrev=!showPrev;$('prev').classList.toggle('show',showPrev);e.currentTarget.classList.toggle('on',showPrev)};
+$('bCam').onclick=()=>{const p=$('camPanel');p.hidden=!p.hidden;$('bCam').classList.toggle('on',!p.hidden);['colPanel','remPanel','atomPanel'].forEach(x=>$(x).hidden=true);if(!p.hidden)camRefresh()};
+
+/* ---------- másik kijelző: a telefon kameraként küldi a kéz adatait ---------- */
+const KEYPTS=[0,4,8,9,12,16,20];
+let dClient=null,dCh=null,linkOut=false,dispMode=false,dispCode=null,lastSend=0,lastFeed=0,feedClear=true,camModeOn=false;
+async function dSb(){await loadSb();return dClient=dClient||window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:30}}})}
+const newCode=()=>String(Math.floor(10000+Math.random()*90000));
+function dStat(t,ok){const e=$('dispStat');e.textContent=t;e.style.color=ok===false?'#ff8a8a':ok?'var(--c3)':'var(--c)'}
+// telefon oldal: csatlakozás a kijelzőhöz
+async function linkConnect(){
+  const code=$('dispCode').value.replace(/\D/g,'');
+  if(code.length!==5){dStat('A kód 5 számjegyből áll.',false);return}
+  if(!camStream){dStat('Előbb indítsd el a kamerát (Indítás gomb).',false);return}
+  linkStop(true);dStat('Kapcsolódás...');
+  try{
+    const c=await dSb();dCh=c.channel('holo-cam-'+code,{config:{broadcast:{self:false}}});
+    let to=null;
+    dCh.on('broadcast',{event:'pong'},()=>{clearTimeout(to);if(!linkOut){linkOut=true;dStat('Csatlakozva a kijelzőhöz',true);camMode(true)}})
+      .subscribe(s=>{if(s==='SUBSCRIBED'){dCh.send({type:'broadcast',event:'cam',payload:{c:'ping'}});to=setTimeout(()=>dStat('Nem jött válasz. Jó a kód, és nyitva van a kijelző oldal?',false),5000)}
+        else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')dStat('Nem sikerült kapcsolódni.',false)});
+    try{localStorage.setItem('holo-disp-code',code)}catch(e){}
+  }catch(e){console.error(e);dStat('Hiba: '+e.message,false)}
+}
+function linkStop(quiet){
+  if(dCh){try{dCh.send({type:'broadcast',event:'cam',payload:{c:'bye'}})}catch(e){}dClient.removeChannel(dCh)}
+  dCh=null;linkOut=false;camMode(false);if(!quiet)dStat('Nincs kapcsolat');
+}
+function sendHands(r){
+  if(!linkOut||!dCh)return;const now=performance.now();if(now-lastSend<50)return;lastSend=now;
+  const h=(r.landmarks||[]).map((L,i)=>{const a=[r.handednesses?.[i]?.[0]?.categoryName||'h'];
+    KEYPTS.forEach(k=>{const p=L[k];a.push(+(flipX?1-p.x:p.x).toFixed(3),+(flipY?1-p.y:p.y).toFixed(3))});return a});
+  dCh.send({type:'broadcast',event:'hands',payload:{h}});
+}
+// telefon: kamera mód (nem rajzol 3D-t, csak a kamerakép és a kéz látszik)
+function camMode(on){
+  camModeOn=on;$('camMode').hidden=!on;document.body.classList.toggle('cam-mode',on);
+  if(on){$('camPanel').hidden=true;$('bCam').classList.remove('on')}
+}
+$('cmStop').onclick=()=>linkStop();
+$('dispGo').onclick=()=>dCh?linkStop():linkConnect();
+try{$('dispCode').value=localStorage.getItem('holo-disp-code')||''}catch(e){}
+function drawCamMode(){
+  const c=$('cmCanvas'),dpr=Math.min(devicePixelRatio,1.5),W=innerWidth,H=innerHeight;
+  if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
+  const vw=vid.videoWidth||4,vh=vid.videoHeight||3,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s,ox=(W-dw)/2,oy=(H-dh)/2;
+  x.save();x.translate(W/2,H/2);x.scale(flipX?-1:1,flipY?-1:1);x.translate(-W/2,-H/2);
+  x.globalAlpha=.75;if(vid.readyState>=2)x.drawImage(vid,ox,oy,dw,dh);x.globalAlpha=1;
+  hsNow.forEach(h=>{if(!h.L)return;x.fillStyle=h.pinch?TH.c2:h.fist?TH.c3:TH.c1;x.shadowColor=x.fillStyle;x.shadowBlur=10;
+    h.L.forEach(p=>{if(!p)return;x.beginPath();x.arc(ox+p.x*dw,oy+p.y*dh,5,0,7);x.fill()})});
+  x.restore();
+  $('cmStat').textContent=(hsNow.length?hsNow.length+' kéz'+(hsNow.some(h=>h.pinch)?' · csippentés':hsNow.some(h=>h.fist)?' · ököl':''):'nem látok kezet')+' · küldés a kijelzőre';
+}
+// kijelző oldal: a telefon kamerájának adatait fogadja
+async function startDisplay(){
+  dispMode=true;$('start').remove();keepAwake();
+  try{dispCode=sessionStorage.getItem('holo-disp-own')||newCode();sessionStorage.setItem('holo-disp-own',dispCode)}catch(e){dispCode=newCode()}
+  $('dcCode').textContent=dispCode;$('dispCard').hidden=false;statEl.textContent='Kijelző mód: várakozás a telefonra';
+  try{
+    const c=await dSb();dCh=c.channel('holo-cam-'+dispCode,{config:{broadcast:{self:false}}});
+    dCh.on('broadcast',{event:'cam'},m=>{const k=m.payload&&m.payload.c;
+        if(k==='ping'){dCh.send({type:'broadcast',event:'pong',payload:{}});$('dispCard').hidden=true;statEl.textContent='Telefon kamera csatlakozva';$('dcBadge').hidden=false}
+        if(k==='bye'){feedHands([]);$('dispCard').hidden=false;$('dcBadge').hidden=true;statEl.textContent='A telefon levált, várakozás...'}})
+      .on('broadcast',{event:'hands'},m=>feedHands((m.payload&&m.payload.h)||[]))
+      .subscribe(s=>{if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')$('dcHint').textContent='Nem sikerült kapcsolódni a szerverhez. Ellenőrizd a netet, és töltsd újra az oldalt.'});
+  }catch(e){console.error(e);$('dcHint').textContent='Hiba: '+e.message}
+}
+function feedHands(h){
+  const now=performance.now(),hdt=lastFeed?Math.min((now-lastFeed)/1000,.2):0;lastFeed=now;feedClear=!h.length;
+  const r={landmarks:[],handednesses:[]};
+  h.forEach(a=>{const L=new Array(21);KEYPTS.forEach((k,i)=>L[k]={x:a[1+i*2],y:a[2+i*2],z:0});r.landmarks.push(L);r.handednesses.push([{categoryName:a[0]}])});
+  feedRaw=true;try{onHands(r,hdt,now)}catch(e){console.error(e)}feedRaw=false;
+}
+$('goDisp').onclick=startDisplay;
+
+setFlip(true,false);
+Object.assign(window.holoDebug,{sendHands,feedHands,openCamera});
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
-$('bCam').onclick=e=>{showPrev=!showPrev;$('prev').classList.toggle('show',showPrev);e.currentTarget.classList.toggle('on',showPrev)};
-$('bMir').onclick=e=>{flipX=!flipX;e.currentTarget.classList.toggle('on',flipX);vid.classList.toggle('mir',flipX);pc.classList.toggle('mir',flipX)};
 
 /* ---------- érintés, teszteléshez ---------- */
 const ptr=new Map();let tz=null,lastTap=0,lastPT=0;
@@ -1424,7 +1595,8 @@ function loop(now){
   base.children[0].rotation.z=U.t.value*.3;grid.rotation.y=-U.t.value*.1;
   for(let i=0;i<PN;i++){let y=pp[i*3+1]+dt*.18;if(y>2.45)y=-1.75;pp[i*3+1]=y}
   pg.attributes.position.needsUpdate=true;
-  R.render(S,cam);
+  if(dispMode&&!feedClear&&now-lastFeed>700)feedHands([]);
+  if(camModeOn)drawCamMode();else R.render(S,cam);
 }
 requestAnimationFrame(loop);
 }
