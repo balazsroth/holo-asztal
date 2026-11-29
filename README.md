@@ -42,3 +42,14 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
 - Minden a böngészőben fut, a kamera képe nem hagyja el a telefont
 
 A kamera csak https alatt működik (GitHub Pages, Netlify), helyben megnyitott fájlból nem.
+
+## Licenc
+
+Copyright (C) 2026 Balázs Róth
+
+Ez a program szabad szoftver: terjesztheted és/vagy módosíthatod a GNU Affero General Public License 3. verziójának feltételei szerint (AGPL-3.0-only), ahogy azt a Free Software Foundation közzétette. A teljes szöveg a [LICENSE](LICENSE) fájlban van.
+
+Az AGPL lényege: ha valaki módosított változatot futtat és tesz elérhetővé másoknak (akár csak weboldalként), annak a forráskódját is ugyanezzel a licenccel közzé kell tennie.
+
+A felhasznált külső könyvtárak és betűtípusok saját licencük alatt állnak: Three.js (MIT), MediaPipe és a kézfelismerő modell (Apache-2.0), Supabase kliens (MIT), Exo 2 és Inter betűtípusok (SIL Open Font License 1.1).
+
