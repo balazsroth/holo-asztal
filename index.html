@@ -42,6 +42,9 @@ html,body{height:100%;background:var(--bg);color:#d8fbff;font:15px/1.45 var(--fb
 .adj-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c));box-shadow:0 0 10px var(--c)}
 #adj p{font-size:12px;opacity:.65;margin-top:8px}
 #phyParams .prm2.adj{outline:1px solid var(--c);outline-offset:4px;border-radius:12px;background:color-mix(in srgb,var(--c) 7%,transparent)}
+#bCenter{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:3;min-height:40px;padding:0 14px;font-size:13px;background:var(--card);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+#bCenter[hidden]{display:none}
+body.sheet-open #bCenter,body.picker-open #bCenter{display:none}
 .glow{position:fixed;left:50%;top:58%;width:120vmin;height:80vmin;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 10%,transparent),transparent);z-index:0}
 body.eco .glow{display:none}
 #name{font:700 21px/1.1 var(--fh);letter-spacing:.01em;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 70%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -244,6 +247,7 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
   <div class="hud-act"><button id="bPrev" class="ib" aria-label="Kamera-előnézet" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 16a4 4 0 0 1 4-4h5l3-5h16l3 5h5a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><circle cx="24" cy="25" r="8"/></svg></button><button id="bFull" class="ib" aria-label="Teljes képernyő"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18V6h12M42 18V6H30M6 30v12h12M42 30v12H30"/></svg></button></div>
 </div>
 <div class="glow"></div>
+<button id="bCenter" hidden aria-label="Modell középre">Középre</button>
 <div id="adj" hidden role="status" aria-live="polite"><div class="adj-top"><span id="adjI"></span><b id="adjN"></b></div><div id="adjV"></div><div class="adj-bar"><i id="adjBar"></i></div><p>Csippentve húzd oldalra · mutatás: következő · ököl: kész</p></div>
 <div id="prev"><video id="vid" playsinline muted autoplay class="mir"></video><canvas id="pc" width="160" height="120" class="mir"></canvas></div>
 <div id="info" hidden><div id="iSym"></div><dl id="iRows"></dl></div>
@@ -339,12 +343,12 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
   <dl class="help">
     <dt>Csippentés + húzás</dt><dd>forgatás</dd>
     <dt>Elengedés mozgás közben</dt><dd>tovább pörög</dd>
-    <dt>Két kézzel csippentés</dt><dd>széthúzva nagyít, összehúzva kicsinyít</dd>
+    <dt>Két kézzel csippentés</dt><dd>széthúzva nagyít, összehúzva kicsinyít, együtt mozgatva forgás nélkül arrébb viszi</dd>
     <dt>Ököl fél másodpercig</dt><dd>következő modell</dd>
     <dt>Fizikában</dt><dd>dupla csippentés: idő megállítása és továbbindítása</dd>
     <dt>Mutatóujj (fizikában)</dt><dd>érték kiválasztása, csippentve húzva állítod, ököl: kész</dd>
     <dt>Diák módban</dt><dd>dupla csippentés: előre, ököl: vissza</dd>
-    <dt>Érintéssel</dt><dd>húzás forgat, két ujj nagyít, koppintás kijelöl (molekulánál)</dd>
+    <dt>Érintéssel</dt><dd>húzás forgat, két ujj nagyít és mozgat, koppintás kijelöl (molekulánál)</dd>
   </dl>
 </div>
 <div id="start"><div class="box">
@@ -492,6 +496,7 @@ function setModel(i){
   if(cur&&cur!==nw)fading.push(cur);
   fading=fading.filter(m=>m!==nw);
   cur=nw;cur.scale.setScalar(.001);if(cur.parent!==holder)holder.add(cur);swapT=0;
+  try{tPanX=tPanY=0}catch(e){}
   nameEl.textContent=models[ci].n;U.boost.value=.6;renderInfo(models[ci].info);try{updateDock()}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
 }
@@ -499,7 +504,9 @@ setModel(0);
 
 const AX=new THREE.Vector3(1,0,0),AY=new THREE.Vector3(0,1,0),q=new THREE.Quaternion();
 function rotate(dx,dy){q.setFromAxisAngle(AY,dx);holder.quaternion.premultiply(q);q.setFromAxisAngle(AX,dy);holder.quaternion.premultiply(q)}
-let vx=0,vy=0,scale=1,tScale=1,grabbing=false,lastInput=-99;
+let vx=0,vy=0,scale=1,tScale=1,grabbing=false,lastInput=-99,panX=0,panY=0,tPanX=0,tPanY=0;
+// képernyő-arány -> világkoordináta a modell síkjában (a mozgatáshoz)
+function viewSize(){const h=2*cam.position.length()*Math.tan(cam.fov*Math.PI/360);return[h*cam.aspect,h]}
 
 /* ---------- kéz követés ---------- */
 let det=null,worker=null,wReady=false,wBusy=false,flipX=true,showPrev=false,cool=0,zoom=null,lastDet=0,lastVT=-1;
@@ -545,8 +552,11 @@ function onHands(r,hdt,now){
   if(hs.length)lastInput=now;
   if(g.length>=2){
     const d=Math.hypot((g[0].x-g[1].x)*innerWidth,(g[0].y-g[1].y)*innerHeight);
-    if(!zoom)zoom={d0:Math.max(d,30),s0:tScale};
-    tScale=clamp(zoom.s0*d/zoom.d0,.35,3.2);vx*=.5;vy*=.5;statEl.textContent='Nagyítás '+Math.round(tScale*100)+'%';
+    const mx=(g[0].x+g[1].x)/2,my=(g[0].y+g[1].y)/2;
+    if(!zoom)zoom={d0:Math.max(d,30),s0:tScale,mx0:mx,my0:my,px0:tPanX,py0:tPanY};
+    tScale=clamp(zoom.s0*d/zoom.d0,.35,3.2);vx*=.5;vy*=.5;
+    const [vw,vh]=viewSize();tPanX=clamp(zoom.px0+(mx-zoom.mx0)*vw,-3,3);tPanY=clamp(zoom.py0-(my-zoom.my0)*vh,-2.5,2.5);
+    statEl.textContent='Két kéz: mozgatás · nagyítás '+Math.round(tScale*100)+'%';
   }else{
     zoom=null;
     if(g.length==1){const h=g[0];
@@ -1739,13 +1749,15 @@ if(!document.documentElement.requestFullscreen)$('bFull').hidden=true;
 // a fejléc-kártya magassága változhat (fps-sor, hosszú név): ami alatta van, mindig az alja alá kerül
 {const hc=document.querySelector('.hud-card'),setB=()=>document.documentElement.style.setProperty('--hudB',Math.round(hc.getBoundingClientRect().bottom)+'px');
  new ResizeObserver(setB).observe(hc);addEventListener('resize',setB);setB()}
+const bCenter=$('bCenter');bCenter.onclick=()=>{tPanX=tPanY=0;tScale=1};
+window.holoDebug.panState=()=>[+tPanX.toFixed(3),+tPanY.toFixed(3),+tScale.toFixed(3),+holder.rotation.x.toFixed(3)];
 /* ---------- gombok ---------- */
 $('bNext').onclick=()=>setModel(ci+1);
 
 /* ---------- érintés, teszteléshez ---------- */
 const ptr=new Map();let tz=null,lastTap=0,lastPT=0;
 cv.addEventListener('pointerdown',e=>{
-  cv.setPointerCapture(e.pointerId);
+  try{cv.setPointerCapture(e.pointerId)}catch(x){}
   if(ptr.size==0){const sp=models[ci]&&(models[ci].phy||models[ci].mol);if(!sp&&e.timeStamp-lastTap<300)setModel(ci+1);lastTap=e.timeStamp;downInfo={x:e.clientX,y:e.clientY,t:e.timeStamp}}
   ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPT=e.timeStamp;vx=vy=0;
 });
@@ -1754,7 +1766,8 @@ cv.addEventListener('pointermove',e=>{
   lastInput=performance.now();
   if(ptr.size==1){const dt=Math.max(.001,(e.timeStamp-lastPT)/1000);const rx=(e.clientX-p.x)/innerWidth*6.5,ry=(e.clientY-p.y)/innerWidth*6.5;rotate(rx,ry);vx=clamp(rx/dt,-9,9);vy=clamp(ry/dt,-9,9);lastPT=e.timeStamp}
   p.x=e.clientX;p.y=e.clientY;
-  if(ptr.size==2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(!tz)tz={d0:Math.max(d,30),s0:tScale};tScale=clamp(tz.s0*d/tz.d0,.35,3.2)}
+  if(ptr.size==2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2/innerWidth,my=(a.y+b.y)/2/innerHeight;if(!tz)tz={d0:Math.max(d,30),s0:tScale,mx0:mx,my0:my,px0:tPanX,py0:tPanY};tScale=clamp(tz.s0*d/tz.d0,.35,3.2);
+    const [vw,vh]=viewSize();tPanX=clamp(tz.px0+(mx-tz.mx0)*vw,-3,3);tPanY=clamp(tz.py0-(my-tz.my0)*vh,-2.5,2.5)}
 });
 let downInfo=null;
 const up=e=>{ptr.delete(e.pointerId);if(downInfo&&ptr.size==0&&e.type==='pointerup'&&Math.hypot(e.clientX-downInfo.x,e.clientY-downInfo.y)<10&&e.timeStamp-downInfo.t<350)onTap(e.clientX,e.clientY);if(ptr.size==0)downInfo=null;if(ptr.size<2)tz=null;if(performance.now()-lastInput>80&&ptr.size==0){vx*=.2;vy*=.2}};
@@ -1796,7 +1809,10 @@ function loop(now){
   phyFrame(dt);
   holder.traverse(o=>o.userData.tick&&o.userData.tick(U.t.value));
   const still=models[ci]&&(models[ci].phy||models[ci].mol);
-  holder.position.y=(models[ci]&&models[ci].phy?-.08:.25)+(still?0:Math.sin(U.t.value*1.2)*.06);
+  {const f=Math.min(1,dt*10);panX+=(tPanX-panX)*f;panY+=(tPanY-panY)*f}
+  holder.position.x=panX;
+  holder.position.y=(models[ci]&&models[ci].phy?-.08:.25)+(still?0:Math.sin(U.t.value*1.2)*.06)+panY;
+  {const off=Math.abs(tPanX)+Math.abs(tPanY)>.05;if(off===bCenter.hidden)bCenter.hidden=!off}
   base.children[0].rotation.z=U.t.value*.3;grid.rotation.y=-U.t.value*.1;
   for(let i=0;i<PN;i++){let y=pp[i*3+1]+dt*.18;if(y>2.45)y=-1.75;pp[i*3+1]=y}
   pg.attributes.position.needsUpdate=true;
