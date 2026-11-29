@@ -8,7 +8,7 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
 
 - **Csippentés + húzás:** forgatás
 - **Elengedés mozgás közben:** tovább pörög
-- **Két kézzel csippentés, szét/össze húzás:** nagyítás
+- **Két kézzel csippentés, szét/össze húzás:** nagyítás; a két kezet együtt mozgatva forgás nélkül arrébb viszed (érintéssel két ujjal)
 - **Ököl fél másodpercig:** következő modell
 - Kamera nélkül ujjal is megy: húzás forgat, két ujj nagyít, dupla koppintás vált
 
