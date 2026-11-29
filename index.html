@@ -182,6 +182,11 @@ body.picker-open #bar,body.picker-open #info,body.picker-open #hud{display:none}
 .pk-c:active{transform:scale(.97)}
 .pk-g+.seg{margin-top:4px}
 .pk-c svg{width:46px;height:46px;stroke:var(--c);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--c));margin-bottom:6px}
+.st-r{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--c) 15%,transparent)}
+.st-r>span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--fh);color:#02101a;background:var(--c)}
+.st-r b{font:700 15px var(--fh);color:var(--c)}.st-r p{margin:2px 0 0;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+#solQ,#solIn{flex:1;min-width:0;min-height:46px;font:16px var(--fb);color:#e8fdff;background:color-mix(in srgb,var(--c) 8%,#02101a);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:10px;padding:0 10px;user-select:text;-webkit-user-select:text}
+#solRes{font-size:15px;margin-top:8px;line-height:1.45}#solRes.ok{color:var(--c3)}#solRes.bad{color:#ffb0b0}
 .src{margin-top:26px;font-size:13px;opacity:.6}.src a{color:var(--c)}
 .pk-c b{font:700 15.5px/1.2 var(--fh)}
 .pk-c small{font-size:12.5px;opacity:.7;line-height:1.35;font-weight:400}
@@ -271,7 +276,7 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
   <div id="phyParams"></div>
   <canvas id="phyGraph" height="70"></canvas>
   <p class="hint">Kézzel: dupla csippentés megállítja és továbbindítja az időt. Mutatóujj fél másodpercig: érték kiválasztása, csippentve oldalra húzva állítod, ököllel kész.</p>
-  <div class="row"><button id="phyRun">Szünet</button><button id="phyReset">Újra</button></div>
+  <div class="row"><button id="phyRun">Szünet</button><button id="phyReset">Újra</button><button id="phySol">Levezetés</button></div>
 </div>
 <div id="phyPicker" hidden>
   <div class="pk-h"><b>Fizika labor</b><button class="x" id="pkClose" aria-label="Bezárás">×</button></div>
@@ -323,6 +328,15 @@ body.cam-mode #bar,body.cam-mode #hud,body.cam-mode #info{display:none}
   <button id="bMenu" class="dk"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 14h30M9 24h30M9 34h30"/></svg><span>Menü</span></button>
   <input id="fileIn" type="file" accept=".glb,.gltf,.obj,.stl" hidden>
 </nav>
+<div id="solOv" class="fs" hidden>
+  <div class="pk-h"><b id="solT">Levezetés</b><button class="x" id="solClose" aria-label="Bezárás">×</button></div>
+  <p class="pk-s">A beállított értékekkel, lépésről lépésre, ahogy a füzetbe írnád.</p>
+  <div id="solSteps"></div>
+  <div id="solChk"><h3>Ellenőrizd a házidat</h3>
+    <div class="row"><select id="solQ" aria-label="Mennyiség"></select></div>
+    <div class="row"><input id="solIn" inputmode="decimal" placeholder="A te eredményed" autocomplete="off" aria-label="Saját eredmény"><button id="solGo">Ellenőrzés</button></div>
+    <p id="solRes"></p></div>
+</div>
 <div id="libPicker" class="fs" hidden>
   <div class="pk-h"><b>Modellek</b><button class="x" id="libClose" aria-label="Bezárás">×</button></div>
   <div id="libList"></div>
@@ -1534,6 +1548,80 @@ function adjDrag(dx){
   }
   adjT=performance.now();adjShow();
 }
+/* ---------- levezetés és házi-ellenőrző ---------- */
+const DEG=Math.PI/180,v0Of=P=>P.F*FT/P.m;
+const SOL={
+'Ferde hajítás':P=>{const v0=v0Of(P),a=P.a*DEG,g=P.g,R=v0*v0*Math.sin(2*a)/g,H=(v0*Math.sin(a))**2/(2*g),T=2*v0*Math.sin(a)/g;
+ return{steps:[['Adatok',`F = ${fm(P.F,0)} N, m = ${fm(P.m,2)} kg, Δt = 0,1 s, α = ${P.a}°, g = ${fm(g,2)} m/s²`],
+  ['Kezdősebesség',`v₀ = F·Δt / m = ${fm(P.F,0)} · 0,1 / ${fm(P.m,2)} = ${fm(v0,2)} m/s`],
+  ['Hajítási távolság',`R = v₀²·sin 2α / g = ${fm(v0,2)}² · sin ${2*P.a}° / ${fm(g,2)} = ${fm(R,2)} m`],
+  ['Max. magasság',`H = (v₀·sin α)² / 2g = (${fm(v0,2)} · sin ${P.a}°)² / (2 · ${fm(g,2)}) = ${fm(H,2)} m`],
+  ['Repülési idő',`T = 2·v₀·sin α / g = 2 · ${fm(v0,2)} · sin ${P.a}° / ${fm(g,2)} = ${fm(T,2)} s`]],
+ ans:[{l:'Hajítási távolság R (m)',v:R,alts:[[v0*v0*Math.sin(2*P.a)/g,'a számológép radiánban számolt, állítsd fokra (DEG)'],[v0*Math.sin(2*a)/g,'kimaradt a négyzetre emelés: v₀²'],[v0*v0*Math.sin(a)/g,'sin α-t írtál sin 2α helyett']]},
+  {l:'Max. magasság H (m)',v:H,alts:[[v0*v0/(2*g),'kimaradt a sin α: csak a függőleges sebességkomponens számít'],[(v0*Math.sin(a))**2/g,'elmaradt a 2-vel osztás']]},
+  {l:'Repülési idő T (s)',v:T,alts:[[v0*Math.sin(a)/g,'ez csak az emelkedési idő, a teljes ennek kétszerese']]},
+  {l:'Kezdősebesség v₀ (m/s)',v:v0,alts:[[P.F/P.m,'kimaradt a Δt = 0,1 s']]}]}},
+'Vízszintes hajítás':P=>{const v0=v0Of(P),g=P.g,T=Math.sqrt(2*P.h/g),X=v0*T,vy=g*T,vi=Math.hypot(v0,vy);
+ return{steps:[['Adatok',`h = ${P.h} m, F = ${fm(P.F,0)} N, m = ${fm(P.m,2)} kg, g = ${fm(g,2)} m/s²`],
+  ['Kezdősebesség',`v₀ = F·Δt / m = ${fm(v0,2)} m/s`],
+  ['Esési idő',`h = g·t²/2, ebből t = √(2h / g) = √(2 · ${P.h} / ${fm(g,2)}) = ${fm(T,2)} s`],
+  ['Távolság',`x = v₀·t = ${fm(v0,2)} · ${fm(T,2)} = ${fm(X,2)} m`],
+  ['Becsapódási sebesség',`v_y = g·t = ${fm(vy,2)} m/s, v = √(v₀² + v_y²) = ${fm(vi,2)} m/s`]],
+ ans:[{l:'Esési idő t (s)',v:T,alts:[[Math.sqrt(P.h/g),'elmaradt a 2-es szorzó: t = √(2h/g)'],[2*P.h/g,'elmaradt a gyökvonás']]},
+  {l:'Távolság x (m)',v:X,alts:[[v0*2*P.h/g,'az esési időből elmaradt a gyökvonás']]},
+  {l:'Becsapódási sebesség v (m/s)',v:vi,alts:[[v0+vy,'a két sebességkomponenst Pitagorasz-tétellel kell összeadni, nem simán']]}]}},
+'Függőleges hajítás':P=>{const v0=v0Of(P),g=P.g,H=v0*v0/(2*g),T=2*v0/g;
+ return{steps:[['Adatok',`F = ${fm(P.F,0)} N, m = ${fm(P.m,2)} kg, g = ${fm(g,2)} m/s²`],
+  ['Kezdősebesség',`v₀ = F·Δt / m = ${fm(v0,2)} m/s`],
+  ['Emelkedési idő',`t = v₀ / g = ${fm(v0/g,2)} s`],
+  ['Max. magasság',`H = v₀² / 2g = ${fm(v0,2)}² / (2 · ${fm(g,2)}) = ${fm(H,2)} m`],
+  ['Teljes idő',`T = 2·v₀ / g = ${fm(T,2)} s`]],
+ ans:[{l:'Max. magasság H (m)',v:H,alts:[[v0*v0/g,'elmaradt a 2-vel osztás'],[v0/(2*g),'kimaradt a négyzetre emelés']]},{l:'Teljes idő T (s)',v:T,alts:[[v0/g,'ez csak az emelkedési idő']]}]}},
+'Erő és gyorsulás':P=>{const S=P.mu*P.m*P.g,a=P.F>S?(P.F-S)/P.m:0;
+ return{steps:[['Adatok',`F = ${fm(P.F,0)} N, m = ${fm(P.m,1)} kg, μ = ${fm(P.mu,2)}, g = ${fm(P.g,2)} m/s²`],
+  ['Súrlódási erő',`S = μ·m·g = ${fm(P.mu,2)} · ${fm(P.m,1)} · ${fm(P.g,2)} = ${fm(S,2)} N`],
+  P.F>S?['Gyorsulás',`a = (F − S) / m = (${fm(P.F,0)} − ${fm(S,2)}) / ${fm(P.m,1)} = ${fm(a,2)} m/s²`]:['Eredmény',`F ≤ S, ezért a test nem mozdul meg: a = 0`]],
+ ans:[{l:'Gyorsulás a (m/s²)',v:a,alts:[[P.F/P.m,'kimaradt a súrlódási erő'],[(P.F-P.mu*P.m)/P.m,'a súrlódásnál kimaradt a g: S = μ·m·g']]},{l:'Súrlódási erő S (N)',v:P.F>S?S:P.F,alts:[[P.mu*P.m,'kimaradt a g']]}]}},
+'Inga':P=>{const T=2*Math.PI*Math.sqrt(P.L/P.g);
+ return{steps:[['Adatok',`L = ${fm(P.L,2)} m, g = ${fm(P.g,2)} m/s², kitérés: ${P.th}°`],
+  ['Lengésidő',`T = 2π·√(L / g) = 2π · √(${fm(P.L,2)} / ${fm(P.g,2)}) = ${fm(T,3)} s`],
+  ['Megjegyzés',P.th>15?`${P.th}°-os kitérésnél a valódi lengésidő kicsit hosszabb a képletnél, a kísérlet ezt méri is.`:'Kis kitérésnél a képlet nagyon pontos.']],
+ ans:[{l:'Lengésidő T (s)',v:T,tol:P.th>15?.03:.01,alts:[[2*Math.PI*Math.sqrt(P.g/P.L),'fordítva osztottál: √(L/g) kell'],[Math.sqrt(P.L/P.g),'kimaradt a 2π'],[2*Math.PI*P.L/P.g,'kimaradt a gyökvonás']]}]}},
+'Lejtő':P=>{const a=P.g*(Math.sin(P.a*DEG)-P.mu*Math.cos(P.a*DEG)),L=2;
+ return{steps:[['Adatok',`α = ${P.a}°, μ = ${fm(P.mu,2)}, g = ${fm(P.g,2)} m/s², a lejtő 2 m`],
+  ['Gyorsulás',`a = g·(sin α − μ·cos α) = ${fm(P.g,2)} · (sin ${P.a}° − ${fm(P.mu,2)} · cos ${P.a}°) = ${fm(a,2)} m/s²`],
+  a>0?['Sebesség az alján',`v = √(2·a·s) = √(2 · ${fm(a,2)} · 2) = ${fm(Math.sqrt(2*a*L),2)} m/s`]:['Eredmény','a ≤ 0, ezért a test nem csúszik meg']],
+ ans:[{l:'Gyorsulás a (m/s²)',v:Math.max(0,a),alts:[[P.g*Math.sin(P.a*DEG),'kimaradt a súrlódás'],[P.g*(Math.cos(P.a*DEG)-P.mu*Math.sin(P.a*DEG)),'felcserélted a sin és a cos szerepét']]}]}},
+'Haladó hullám':P=>({steps:[['Adatok',`f = ${fm(P.f,2)} Hz, v = ${fm(P.v,1)} m/s`],['Hullámhossz',`λ = v / f = ${fm(P.v,1)} / ${fm(P.f,2)} = ${fm(P.v/P.f,2)} m`],['Periódusidő',`T = 1 / f = ${fm(1/P.f,2)} s`]],
+ ans:[{l:'Hullámhossz λ (m)',v:P.v/P.f,alts:[[P.v*P.f,'λ = v / f, nem szorzás'],[P.f/P.v,'fordítva osztottál']]},{l:'Periódusidő T (s)',v:1/P.f,alts:[[P.f,'T = 1 / f']]}]}),
+'Állóhullám':P=>{const f=P.n*P.v/4;return{steps:[['Adatok',`n = ${P.n}, v = ${P.v} m/s, L = 2 m`],['Frekvencia',`fₙ = n·v / 2L = ${P.n} · ${P.v} / 4 = ${fm(f,2)} Hz`],['Hullámhossz',`λₙ = 2L / n = ${fm(4/P.n,2)} m`]],
+ ans:[{l:'Frekvencia fₙ (Hz)',v:f,alts:[[P.n*P.v/2,'elmaradt a 2L-ben a 2-es szorzó']]},{l:'Hullámhossz λₙ (m)',v:4/P.n,alts:[[2/P.n,'λₙ = 2L / n']]}]}},
+'Ponttöltések':P=>{const k=8.99e9,r=P.d/100,F=k*Math.abs(P.q1*P.q2)*1e-12/(r*r);
+ return{steps:[['Adatok',`q₁ = ${P.q1} μC, q₂ = ${P.q2} μC, r = ${P.d} cm = ${fm(r,2)} m`],['Átváltás',`1 μC = 10⁻⁶ C, ezért q₁·q₂ = ${sci(Math.abs(P.q1*P.q2)*1e-12,2)} C²`],['Coulomb-erő',`F = k·|q₁·q₂| / r² = 8,99·10⁹ · ${sci(Math.abs(P.q1*P.q2)*1e-12,2)} / ${fm(r,2)}² = ${sci(F,3)} N`]],
+ ans:[{l:'Coulomb-erő F (N)',v:F,alts:[[k*Math.abs(P.q1*P.q2)*1e-12/(P.d*P.d),'a távolságot nem váltottad méterbe'],[k*Math.abs(P.q1*P.q2)/(r*r),'a μC-ot nem váltottad át (10⁻⁶)'],[k*Math.abs(P.q1*P.q2)*1e-12/r,'elmaradt a négyzetre emelés (r²)']]}]}},
+'Áramjárta vezető':P=>{const r=P.r/100,B=2e-7*Math.abs(P.I)/r;
+ return{steps:[['Adatok',`I = ${fm(Math.abs(P.I),1)} A, r = ${fm(P.r,1)} cm = ${fm(r,3)} m, μ₀ = 4π·10⁻⁷ T·m/A`],['Indukció',`B = μ₀·I / (2π·r) = 4π·10⁻⁷ · ${fm(Math.abs(P.I),1)} / (2π · ${fm(r,3)}) = ${sci(B,3)} T = ${fm(B*1e6,1)} μT`]],
+ ans:[{l:'Indukció B (μT)',v:B*1e6,alts:[[2e-7*Math.abs(P.I)/P.r*1e6,'a távolságot nem váltottad méterbe'],[4*Math.PI*1e-7*Math.abs(P.I)/r*1e6,'kimaradt a 2π-vel osztás']]}]}}
+};
+const solOv=$('solOv');
+function solRender(){
+  const f=phySim&&SOL[phySim.n];$('solT').textContent=phySim?phySim.n:'Levezetés';
+  if(!f){$('solSteps').innerHTML='<p class="pk-s">Ehhez a kísérlethez még nincs levezetés.</p>';$('solChk').hidden=true;return}
+  const s=f(phyP);$('solChk').hidden=false;
+  $('solSteps').innerHTML=s.steps.map(([a,b],i)=>`<div class="st-r"><span>${i}</span><div><b>${esc(a)}</b><p>${esc(b)}</p></div></div>`).join('');
+  $('solQ').innerHTML=s.ans.map((a,i)=>`<option value="${i}">${esc(a.l)}</option>`).join('');$('solRes').textContent='';$('solIn').value='';
+}
+function solCheck(){
+  const s=SOL[phySim.n](phyP),a=s.ans[+$('solQ').value],x=parseFloat(String($('solIn').value).replace(',','.').replace(/\s/g,'')),out=$('solRes');
+  if(!isFinite(x)){out.textContent='Írj be egy számot.';out.className='bad';return}
+  const near=(p,q,t)=>Math.abs(p-q)<=Math.max(Math.abs(q)*t,1e-9);
+  if(near(x,a.v,a.tol||.01)){out.textContent='Helyes! ('+fm(a.v,3)+')';out.className='ok';return}
+  const hit=(a.alts||[]).find(([v])=>near(x,v,.01));
+  out.textContent=hit?'Nem jó, de tudom, hol csúszott el: '+hit[1]+'. A helyes érték: '+fm(a.v,3)+'.':'Nem egyezik. A helyes érték: '+fm(a.v,3)+'. Nézd át a levezetést.';out.className='bad';
+}
+$('phySol').onclick=()=>{solRender();openOverlay('solOv')};
+$('solClose').onclick=()=>closeOverlay('solOv');
+$('solGo').onclick=solCheck;$('solIn').addEventListener('keydown',e=>{if(e.key==='Enter')solCheck()});
 /* ---------- lapok (sheet) kezelése ---------- */
 function openSheet(id){
   ['molPanel','phyPanel'].forEach(x=>{if(x!==id)$(x).hidden=true});['atomPanel','colPanel','remPanel'].forEach(x=>$(x).hidden=true);
@@ -1720,8 +1808,8 @@ function updateDock(){
   const on={bLib:k==='built'||k==='own',bAtom:k==='atom'||!$('atomPanel').hidden,bMol:k==='mol',bPhy:k==='phy'};
   for(const id in on)$(id).classList.toggle('on',!!on[id]);
 }
-function openOverlay(id){['libPicker','menu','phyPicker'].forEach(x=>{if(x!==id)$(x).hidden=true});$(id).hidden=false;document.body.classList.add('picker-open');$(id).scrollTop=0}
-function closeOverlay(id){$(id).hidden=true;if($('libPicker').hidden&&$('menu').hidden&&$('phyPicker').hidden)document.body.classList.remove('picker-open')}
+function openOverlay(id){['libPicker','menu','phyPicker','solOv'].forEach(x=>{if(x!==id)$(x).hidden=true});$(id).hidden=false;document.body.classList.add('picker-open');$(id).scrollTop=0}
+function closeOverlay(id){$(id).hidden=true;if($('libPicker').hidden&&$('menu').hidden&&$('phyPicker').hidden&&$('solOv').hidden)document.body.classList.remove('picker-open')}
 function libRender(){
   const kindName={built:'Hologram',atom:'Atommodell',mol:'Molekula',phy:'Fizika',own:'Saját modell'};
   const groups=[['Hologramok',m=>modelKind(m)==='built'],['A te modelljeid',m=>modelKind(m)!=='built']];

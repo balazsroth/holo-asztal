@@ -23,6 +23,7 @@ Kézzel vezérelt hologram a telefonon. Tedd le a telefont az asztalra kijelzőv
   - Gravitáció: bolygópálya Kepler-törvényekkel
   - Hullám: haladó hullám, állóhullám, interferencia
   - Elektromosság: ponttöltések, áramjárta vezető, rúdmágnesek
+  - **Levezetés és házi-ellenőrző:** 10 kísérletnél lépésről lépésre a megoldás a beállított értékekkel, és a saját eredményed ellenőrzése, ami a tipikus hibákat (radián/fok, kimaradt négyzet, mértékegység-váltás) is felismeri
 - **Saját modell:** GLB, OBJ vagy STL fájl betöltése, automatikus középre igazítással és méretezéssel
 - **Színek:** 6 téma (Cián, Iron Man, Mátrix, Plazma, Láva, Jég) vagy saját szín, a választás megmarad
 - **Diák távirányító:** a Holo Asztallal egy másik eszközön futó diavetítést lapozhatsz (gombbal vagy csippentés + oldalra húzás). A diák oldalán egy sor kell hozzá:
