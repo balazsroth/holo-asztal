@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (C) 2026 Balázs Róth
+// Copyright (c) 2026 Balázs Róth. Minden jog fenntartva. All rights reserved.
 /*
   Holo Asztal távirányító: ezt a fájlt kell betölteni a diákat mutató oldalon.
 

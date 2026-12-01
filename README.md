@@ -46,11 +46,8 @@ A kamera csak https alatt működik (GitHub Pages, Netlify), helyben megnyitott 
 
 ## Licenc
 
-Copyright (C) 2026 Balázs Róth
+Copyright (c) 2026 Balázs Róth. **Minden jog fenntartva.**
 
-Ez a program szabad szoftver: terjesztheted és/vagy módosíthatod a GNU Affero General Public License 3. verziójának feltételei szerint (AGPL-3.0-only), ahogy azt a Free Software Foundation közzétette. A teljes szöveg a [LICENSE](LICENSE) fájlban van.
-
-Az AGPL lényege: ha valaki módosított változatot futtat és tesz elérhetővé másoknak (akár csak weboldalként), annak a forráskódját is ugyanezzel a licenccel közzé kell tennie.
+A forráskód nyilvánosan megtekinthető, de a szerző írásos engedélye nélkül nem használható, nem másolható, nem módosítható és nem terjeszthető. A részletek a [LICENSE](LICENSE) fájlban vannak.
 
 A felhasznált külső könyvtárak és betűtípusok saját licencük alatt állnak: Three.js (MIT), MediaPipe és a kézfelismerő modell (Apache-2.0), Supabase kliens (MIT), Exo 2 és Inter betűtípusok (SIL Open Font License 1.1).
-
