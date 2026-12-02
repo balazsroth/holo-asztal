@@ -14,6 +14,13 @@ engedélyt. A GitHub felhasználási feltételei által kötelezően biztosítot
 jogokon (megtekintés, a GitHubon belüli forkolás) túl semmilyen jog nem
 illeti meg a felhasználót.
 
+MESTERSÉGES INTELLIGENCIA
+
+A fenti tilalom kifejezetten vonatkozik a mesterséges intelligenciákra is:
+a szoftver vagy annak bármely része nem használható fel AI-modellek
+betanítására, és AI-eszközzel sem másolható, írható át, ültethető át más
+nyelvre vagy keretrendszerre, és nem építhető újra.
+
 ENGLISH
 
 This software (source code, related files, icons and documentation) is the
@@ -24,6 +31,10 @@ without the prior written permission of the author.
 The source code being publicly viewable does not grant any license. Apart from
 the rights GitHub's Terms of Service require (viewing and forking within
 GitHub), no rights are granted.
+
+This prohibition expressly includes artificial intelligence: the software or
+any part of it may not be used to train AI models, and may not be copied,
+rewritten, ported or reconstructed with the help of AI tools.
 
 Third-party components loaded by this software (Three.js, MediaPipe and its
 hand landmark model, the Supabase client, the Exo 2 and Inter fonts) remain
